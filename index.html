@@ -267,7 +267,7 @@ document.querySelector(`[data-sum="${x}"]`).textContent=kg!=null?fi(kg)+' kg':''
 function setRow(x,j,o){const v=vid(x),d=draft();const a=d.s[v]??=[];while(a.length<=j)a.push({});a[j]={...a[j],...o};put('d-'+wk,d);return a[j]}
 
 const A={
-tab(x){tab=x;mo=0;draw();scrollTo(0,0);if(x==='tilasto')pull()},
+tab(x){if(x==='tilasto'&&tab===x)x='treeni';tab=x;mo=0;draw();scrollTo(0,0);if(x==='tilasto')pull()},
 mon(x,n){mo=Math.min(0,mo+n);stats()},
 ab(x){wk=x;open=null;sure=false;last=null;flash='';openNext();draw()},
 open(x){open=open===x?null:x;draw()},
