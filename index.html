@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Treeniseuranta A ja B</title>
+<meta name="theme-color" content="#b80f2a"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Treeni"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a0b0d;--ink:#fbeff0;--dim:#c4a9ad;--line:#46282c;--soft:#2a1417;--red:#b80f2a;--act:#ff8494;--ok:#3f6df0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.08;margin:0}
+h2{font-size:30px}h3{font-size:21px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;background:var(--soft);padding:8px 14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+input,select{width:100%;height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+input{text-align:center;font-weight:600}input::placeholder{color:var(--dim);opacity:.8;font-weight:400}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.w{max-width:720px;margin:auto;padding-inline:16px}.dim{color:var(--dim)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#auth{max-width:440px;margin:auto;padding:28px 16px}#auth form{display:grid;gap:14px;margin-top:20px}#auth input,.acc input{text-align:start;font-weight:500;padding:0 12px}
+.lb{display:grid;gap:4px;font-size:15px}.ghost{background:none;color:var(--act)}.err{color:var(--act);min-height:24px}
+body.out header,body.out main,body.out nav,body:not(.out) #auth{display:none}
+</style></head><body class="out">
+<section id="auth"><h1>Treeniseuranta</h1><p class="dim" id="authsub">Kirjaudu, niin painosi ja treenisi seuraavat mukana.</p>
+<form id="af"><label class="lb">Sähköposti<input id="em" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required></label>
+<label class="lb">Salasana<input id="pw" name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+<p class="err" id="aerr" role="alert"></p><button class="big" id="ago" style="margin:0">Kirjaudu</button><button type="button" class="ghost" id="asw">Uusi käyttäjä? Luo tili</button></form></section>
+<style>
+header{background:var(--red);color:#fff;padding:18px 0 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:42px}
+.ab{display:flex;background:#7d0a1c;border-radius:10px;padding:4px}
+.ab button{background:none;color:#fff;width:54px;font:700 22px "Barlow Condensed",sans-serif;padding:0}
+.ab [aria-pressed=true]{background:#fff;color:var(--red)}
+#bar{display:block;width:100%;max-width:520px;margin:8px auto 2px}
+#bar rect{transition:opacity .25s}
+header :focus-visible{outline-color:#fff}
+</style>
+<header><div class="w">
+<div class="top"><h1 id="ttl">Treeni A</h1><div class="ab" role="group" aria-label="Valitse treeni"><button id="ab-A" data-a="ab" data-x="A">A</button><button id="ab-B" data-a="ab" data-x="B">B</button></div></div>
+<p id="meta"></p>
+<svg id="bar" viewBox="0 0 360 100" role="img" aria-label="Levytanko, johon tulee levypari jokaisesta tehdystä liikkeestä"></svg>
+<p id="cnt" style="text-align:center;font-weight:600"></p>
+</div></header>
+<style>
+main{padding-top:16px}
+.ex{border-bottom:1px solid var(--line);margin-inline:-16px;padding-inline:16px}.ex.is{background:color-mix(in srgb,var(--c) 11%,var(--bg))}.ex.is button:not(.hd,.tk,.up){background:color-mix(in srgb,var(--c) 17%,var(--bg))}
+.hd{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;background:none;text-align:start;padding:14px 0;border-radius:0}
+.hd h3{font-weight:600}.hd small{font-size:14px;font-weight:400;color:var(--dim);display:block}
+.no{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--c);color:var(--c);display:grid;place-items:center}
+.fin .no{background:var(--c);color:#1a0b0d}
+.kg{color:var(--c);font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+.bd{padding:2px 0 20px;display:grid;gap:14px}
+.bd label{font-size:14px;color:var(--dim)}
+.note{font-size:15px;color:var(--dim)}.note a{color:var(--act)}
+.wt{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px}
+.wt input{height:60px;font:700 32px "Barlow Condensed",sans-serif}.wt button{font-size:16px;padding:0;height:60px}
+.up{background:var(--c);color:#1a0b0d;width:100%}
+.warn{background:var(--soft);padding:10px 12px;border-radius:8px;font-size:15px}
+.wu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.wu button{padding:6px 4px;line-height:1.25;font-size:15px;border:1.5px solid transparent}.wu b{display:block;font-size:17px}
+.wu [aria-pressed=true]{border-color:var(--c);color:var(--dim);text-decoration:line-through}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 76px 64px 52px;gap:8px;align-items:center;padding:5px 0}
+.st.h{font-size:13px;color:var(--dim);padding:0;text-align:center}.st.h span:first-child{text-align:start}
+.st b{display:block;line-height:1.2}.st small{font-size:13px;color:var(--dim)}
+.tk{height:48px;padding:0;background:var(--bg);border:2px solid var(--c);display:grid;place-items:center}
+.tk svg{width:24px;opacity:0}.tk[aria-pressed=true]{background:var(--c);color:#1a0b0d}.tk[aria-pressed=true] svg{opacity:1}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row button{font-size:15px}
+.big{width:100%;min-height:56px;background:var(--red);color:#fff;font-size:18px;margin:22px 0 8px}
+.msg{background:var(--ok);color:#fff;border-radius:10px;padding:16px;display:grid;gap:10px;margin-bottom:12px}.msg button{background:#fff;color:#1546c0}
+</style>
+<main class="w">
+<section id="v-treeni"><div id="msg" aria-live="polite"></div><div id="list"></div><button class="big" id="done" data-a="finish"></button><p id="sync" class="dim" style="font-size:14px;text-align:center"></p></section>
+<style>
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 110px 72px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pr svg{width:110px;height:36px;overflow:visible}.pr small{color:var(--dim);display:block;font-size:14px}.pr .kg{text-align:end}
+details{border-bottom:1px solid var(--line);padding:6px 0}summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600}
+.se{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px}.se span:last-child{text-align:end}
+.oh h3{margin:26px 0 6px}.oh p{max-width:62ch}
+.ramp{display:grid;gap:6px;margin-top:10px}.ramp div{background:var(--red);color:#fff;border-radius:6px;padding:9px 12px;font-weight:600;font-size:15px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:8px 0 max(8px,env(safe-area-inset-bottom,0px))}
+nav .w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{background:none;min-height:48px}nav [aria-pressed=true]{background:var(--red);color:#fff}
+</style>
+<section id="v-kehitys" hidden><h2>Painojen kehitys</h2><div id="prog"></div><h2 style="margin-top:32px">Tehdyt treenit</h2><div id="hist"></div></section>
+<section id="v-ohjeet" class="oh" hidden><h2>Ohjelman ohjeet</h2>
+<h3>Rytmi</h3><p>Tee A, lepo, B, lepo ja toista. 2–3 treeniä viikossa.</p>
+<h3>Lämmittely</h3><p>Halutessasi 5–10 min cardiolaitteella ennen treeniä, ei hengästymistä. Ennen jokaista liikettä lämmittelysarjat keskittyen ja oikealla tekniikalla:</p>
+<div class="ramp"><div style="width:62%">10 toistoa, 50 %</div><div style="width:75%">5 toistoa, 75 %</div><div style="width:90%">1–2 toistoa, 90 %</div><div style="width:100%;background:var(--ok)">Varsinaiset sarjat, työpaino</div></div>
+<h3>Milloin lisäät painoa</h3><p>Kun saat jokaisessa sarjassa toistoalueen ylärajan, lisää painoa pienin mahdollinen määrä, yleensä 2,5 kg. Esimerkiksi 2 × 10–12: lisää, kun molemmissa sarjoissa tulee 12. Seuranta ehdottaa nostoa silloin itse.</p>
+<h3>Viimeinen sarja</h3><p>Tee niin monta toistoa kuin uskallat, kunnes tuntuu, ettei seuraava enää nouse.</p>
+<h3>Sarjojen määrä</h3><p>Aloita pienimmällä määrällä. Jos palaudut hyvin ja haluat enemmän lihaskasvua, lisää yksi sarja.</p>
+<h3>Ensimmäiset viikot</h3><p>Käytä 1–2 viikkoa sopivien painojen etsimiseen.</p>
+<h2 style="margin-top:36px">Oma tili</h2><p id="who" class="dim"></p>
+<form class="acc" id="pf" style="display:grid;gap:10px;margin:12px 0"><input type="hidden" autocomplete="username" id="pu"><label class="lb">Uusi salasana<input id="np" type="password" autocomplete="new-password" minlength="8" required></label><button id="pgo">Vaihda salasana</button></form>
+<div class="row"><button id="out">Kirjaudu ulos</button><button id="wipe">Poista kaikki treenitietoni</button></div><p class="err" id="accm" role="status"></p></section>
+</main>
+<nav><div class="w"><button id="t-treeni" data-a="tab" data-x="treeni">Treeni</button><button id="t-kehitys" data-a="tab" data-x="kehitys">Kehitys</button><button id="t-ohjeet" data-a="tab" data-x="ohjeet">Ohjeet</button></div></nav>
+<script src="supabase.js"></script><script src="config.js"></script>
+<script>
+{
+// g: sarjaryhmät [min sarjat, max sarjat, toistot ala, toistot ylä, kevennys -10 %]
+const top46=[[1,1,4,6],[1,2,6,8,1]], r=(a,b,lo,hi)=>[[a,b,lo,hi]];
+const V={
+'kyykky-tanko':{n:'Takakyykky tangolla',g:top46,bar:1},
+'kyykky-smith':{n:'Kyykky smithissä',g:r(2,3,8,10)},
+'penkki-tanko':{n:'Penkkipunnerrus tangolla',g:top46,bar:1},
+'penkki-kp':{n:'Penkkipunnerrus käsipainoilla',g:r(3,3,10,12),kp:1},
+'penkki-laite':{n:'Rintapunnerruslaite',g:r(2,3,8,10)},
+'ylatalja':{n:'Ylätalja',g:r(2,3,10,12),o:'Neutraali ote (kämmenet vastakkain) tai vastaote. Olkapäiden levyinen tai kapeampi.'},
+'pysty-tanko':{n:'Pystypunnerrus tangolla',g:[[1,1,6,8],[1,2,8,10,1]],bar:1,o:'Seisten tai istuen.'},
+'pysty-kp':{n:'Olkapääpunnerrus käsipainoilla',g:r(2,3,10,12),kp:1,o:'Istuen.'},
+'pysty-laite':{n:'Olkapääpunnerruslaite',g:r(2,3,8,10)},
+'rdl-kp':{n:'Romanialainen maastaveto käsipainoilla',g:r(2,3,8,10),kp:1},
+'rdl-tanko':{n:'Romanialainen maastaveto tangolla',g:r(3,3,6,8),bar:1},
+'selka45':{n:'Selänojennus 45 asteen penkissä',g:r(2,3,10,12),bw:1},
+'hauis-vino':{n:'Hauiskääntö vinopenkissä',g:r(2,3,8,10),kp:1,o:'Penkki 30 tai 45 asteen kulmaan.'},
+'hauis-scott':{n:'Hauiskääntö scott-penkissä',g:r(2,3,6,8),o:'Mutkatangolla.'},
+'ojentaja-talja':{n:'Ojentajapunnerrus taljassa',g:r(2,3,10,12),o:'Haluamallasi kahvalla.'},
+'dippi':{n:'Ojentajadippi',g:r(2,3,6,8),bw:1},
+'dippi-laite':{n:'Ojentajadippi laitteessa',g:r(2,3,6,8)},
+'lankku':{n:'Lankku vatsoille',g:[[2,2,0,0]],f:1,sec:1,bw:1},
+'mave':{n:'Maastaveto',g:top46,bar:1},
+'vino-kp':{n:'Vinopenkkipunnerrus käsipainoilla',g:r(2,3,10,12),kp:1},
+'vino-tanko':{n:'Vinopenkkipunnerrus tangolla',g:r(3,3,6,8),bar:1},
+'vino-laite':{n:'Vinopenkkilaite',g:r(3,3,8,10)},
+'soutu-rinta':{n:'Rintatuettu soutu',g:r(2,3,8,10),o:'Kädet 45 asteen kulmassa, olkapäitä leveämpi ote. Vedä lavat taakse ja purista.'},
+'soutu-ala':{n:'Alatalja',g:r(2,3,10,12),o:'Olkapäitä leveämpi ote. Vedä lavat taakse ja purista.'},
+'prassi':{n:'Jalkaprässi',g:r(2,3,8,10)},
+'hack':{n:'Hack-kyykky',g:r(2,3,8,10)},
+'prassi-1':{n:'Yhden jalan prässi',g:r(2,3,10,12)},
+'sivu-talja':{n:'Vipunosto sivulle taljassa',g:r(2,3,10,15),o:'Yksi käsi kerrallaan. Talja lantion korkeudelle, jos mahdollista.'},
+'sivu-kp':{n:'Vipunosto sivulle käsipainoilla',g:r(2,3,10,15),kp:1,o:'Kädet suorina tai melkein suorina. Älä nosta hartioita, vie käsiä sivulle.'},
+'ojentaja-paa':{n:'Ojentajapunnerrus taljassa pään takaa',g:r(2,3,10,12),o:'Haluamallasi kahvalla. Säädä talja sopivalle korkeudelle, jos mahdollista.'},
+'ranskis':{n:'Ranskalainen penkkipunnerrus istuen',g:r(2,3,10,12),url:'https://www.youtube.com/shorts/95rudq8ZeAc'},
+'hammer':{n:'Hammerkääntö',g:r(2,3,8,10),kp:1,o:'Seisten tai istuen.'},
+'hauis-talja':{n:'Hauiskääntö taljassa',g:r(2,3,10,12)},
+'rutistus':{n:'Vatsarutistus',g:[[2,2,0,0]],f:1,bw:1}};
+const X={a1:['kyykky-tanko','kyykky-smith'],a2:['penkki-tanko','penkki-kp','penkki-laite'],a3:['ylatalja'],a4:['pysty-tanko','pysty-kp','pysty-laite'],a5:['rdl-kp','rdl-tanko','selka45'],a6:['hauis-vino','hauis-scott'],a7:['ojentaja-talja','dippi','dippi-laite'],a8:['lankku'],
+b1:['mave','selka45'],b2:['vino-kp','vino-tanko','vino-laite'],b3:['soutu-rinta','soutu-ala'],b4:['prassi','hack','prassi-1'],b5:['sivu-talja','sivu-kp'],b6:['ojentaja-paa','ranskis'],b7:['hammer','hauis-talja'],b8:['rutistus']};
+const P={A:Object.keys(X).slice(0,8),B:Object.keys(X).slice(8)};
+// jokaisella liikkeellä oma väri, sama väri levyssä ja kehityskäyrässä
+const C=['#ffd12e','#6aa8ff','#45d483','#ff9d42','#b995ff','#3bd3e3','#ff93d2','#c9ea58'], col=x=>C[P[x[0].toUpperCase()].indexOf(x)], vcol=v=>col(Object.keys(X).find(x=>X[x].includes(v)));
+const $=i=>document.getElementById(i), KEY=()=>'treeniseuranta-v1:'+uid, now=()=>Date.now();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{const n=parseFloat(String(s).replace(',','.'));return Number.isFinite(n)&&n>=0&&n<1000?n:null};
+const fi=n=>n==null?'':String(Math.round(n*100)/100).replace('.',','), r25=n=>Math.round(n/2.5)*2.5;
+const day=t=>new Date(t).toLocaleDateString('fi-FI',{weekday:'short',day:'numeric',month:'numeric'});
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>';
+
+// D: kaikki tallennettu tieto dokumentteina, uusin aikaleima t voittaa
+let D={}, wk='A', tab='treeni', open=null, sure=false, last=null, flash='', uid=null, pulling=false, ready=false, remote={}, late=false, failed=false;
+const get=(id,def)=>D[id]??def;
+let tm;
+function put(id,o){D[id]={...JSON.parse(JSON.stringify(o)),t:Math.max(now(),(D[id]?.t||0)+1)};local();clearTimeout(tm);tm=setTimeout(flush,500);sync()}
+function local(){try{localStorage.setItem(KEY(),JSON.stringify(D))}catch{}}
+const dirty=()=>Object.keys(D).filter(i=>(remote[i]||0)<D[i].t);
+let busy=false, touched=false;
+const ready_=()=>ready&&uid;
+async function flush(){if(!ready_()||busy)return;const me=uid,ids=dirty().slice(0,100);if(!ids.length)return sync();busy=true;
+const rows=ids.map(id=>{const{t,...data}=D[id];return{user_id:me,id,t,data}});let ok=false;
+try{const{error}=await sb.from('treeni_docs').upsert(rows,{onConflict:'user_id,id'});ok=!error}catch{}
+busy=false;if(uid!==me)return;failed=!ok;if(ok)for(const r of rows)remote[r.id]=Math.max(remote[r.id]||0,r.t);sync();
+if(!ok)setTimeout(flush,15000);else if(dirty().length)flush()}
+function sync(){$('sync').textContent=ready&&!failed?(dirty().length?'Tallennetaan…':'Tallennettu tilillesi'):'Tallessa tässä puhelimessa. Siirtyy tilillesi, kun yhteys toimii.'}
+// hae tilin tiedot; uusin aikaleima voittaa
+async function pull(){if(!uid||pulling)return;pulling=true;const me=uid;try{const all=[];for(let i=0;;i+=500){const{data,error}=await sb.from('treeni_docs').select('id,t,data').order('id').range(i,i+499);if(error)throw error;all.push(...data);if(data.length<500)break}
+if(uid!==me)return;let ch=false;for(const q of all){const t=Number(q.t);remote[q.id]=t;if(!D[q.id]||t>D[q.id].t){D[q.id]={...q.data,t};ch=true}}
+const first=!ready;ready=true;failed=false;if(ch){local();if(first&&!touched){wk=next();openNext()}if(document.activeElement?.matches('input,select'))late=true;else draw()}sync();flush()}
+catch{if(uid===me){failed=true;sync()}}finally{pulling=false}}
+
+const vid=x=>{const v=get('e-'+x,{}).v;return X[x].includes(v)?v:X[x][0]};
+const cfg=v=>get('v-'+v,{kg:null,n:0});
+const draft=()=>JSON.parse(JSON.stringify(get('d-'+wk,{s:{},w:{}})));
+const order=()=>{const o=get('o-'+wk,{}).o;return o&&o.length===8&&P[wk].every(x=>o.includes(x))?o:P[wk]};
+const sess=()=>Object.entries(D).filter(([i,d])=>i.startsWith('s-')&&!d.del).map(([i,d])=>({id:i,...d})).sort((a,b)=>b.at-a.at);
+const next=()=>{for(const w of 'AB')if(Object.values(get('d-'+w,{s:{}}).s).some(a=>a.some(s=>s?.d)))return w;const l=sess()[0];return l?.w==='A'?'B':'A'};
+// sarjarivit: tavoite + oletuspaino
+function plan(v){const o=V[v],c=cfg(v),out=[];o.g.forEach((g,gi)=>{const lastG=gi===o.g.length-1,n=g[0]+(lastG?Math.min(c.n||0,g[1]-g[0]):0);for(let i=0;i<n;i++)out.push({lo:g[2],hi:g[3],drop:g[4],kg:c.kg==null?null:g[4]?Math.max(r25(c.kg*.9),o.bar?Math.min(20,c.kg):0):c.kg})});return out}
+const more=v=>{const g=V[v].g.at(-1);return g[1]-g[0]};
+const rowsDone=(v,d=get('d-'+wk,{s:{}}))=>plan(v).every((_,i)=>d.s[v]?.[i]?.d);
+const prev=v=>{for(const s of sess()){const e=s.ex.find(e=>e.v===v);if(e)return{...e,at:s.at}}};
+const reps=o=>o.f?'2 × uupumukseen':o.g.map(g=>(g[0]===g[1]?g[0]:g[0]+'–'+g[1])+' × '+g[2]+'–'+g[3]+(g[4]?' (−10 %)':'')).join(', ');
+const warm=v=>{const o=V[v],k=cfg(v).kg;return [[.5,'10 toistoa'],[.75,'5 toistoa'],[.9,'1–2 toistoa']].map(([p,t])=>({t,kg:k?fi(o.bar?Math.max(r25(k*p),Math.min(20,k)):r25(k*p))+' kg':Math.round(p*100)+' %'}))};
+const setTxt=(e,s)=>(s.kg?fi(s.kg)+' kg × ':'')+(s.r??'–')+(V[e.v]?.sec?' s':'');
+const raise=v=>{const p=prev(v),k=cfg(v).kg;if(!p?.full||V[v].f)return null;const b=p.sets[0].kg;if(b==null&&!V[v].bw)return null;return (k??0)<=(b??0)?(b??0)+2.5:null};
+
+function card(x,i,n){const v=vid(x),o=V[v],c=cfg(v),d=get('d-'+wk,{s:{},w:{}}),fin=rowsDone(v,d),is=open===x,p=prev(v),pl=plan(v),up=raise(v);
+let h=`<div class="ex${fin?' fin':''}${is?' is':''}" style="--c:${col(x)}" id="x-${x}"><button class="hd" id="h-${x}" data-a="open" data-x="${x}" aria-expanded="${is}"><span class="no">${fin?CK.replace('<svg','<svg width="20"'):i+1}</span><span><h3>${o.n}</h3><small>${reps(o)}</small></span><span class="kg" data-sum="${x}">${c.kg!=null?fi(c.kg)+' kg':''}</span></button>`;
+if(!is)return h+'</div>';
+h+='<div class="bd">';
+if(X[x].length>1)h+=`<div><label for="sel-${x}">Vaihtoehto</label><select id="sel-${x}" data-x="${x}">${X[x].map(k=>`<option value="${k}"${k===v?' selected':''}>${V[k].n}</option>`).join('')}</select></div>`;
+if(o.o||o.url)h+=`<p class="note">${o.o||''}${o.url?`<a href="${o.url}" target="_blank" rel="noopener">Katso video liikkeestä</a>`:''}</p>`;
+if(x==='b1'&&v==='selka45')h+=`<p class="warn">${sess().find(s=>s.w==='A')?.ex.some(e=>e.v==='selka45')?'Teit selänojennuksen edellisessä A-treenissä. Ohjelman mukaan valitse tällöin maastaveto.':'Valitse tämä vain, jos et tehnyt selänojennusta edellisessä treenissä.'}</p>`;
+if(p)h+=`<p class="note">Viimeksi ${day(p.at)}: ${p.sets.map(s=>esc(setTxt(p,s))).join(', ')}</p>`;
+if(up)h+=`<button class="up" id="up-${x}" data-a="up" data-x="${x}">Täydet sarjat viimeksi. Nosta ${fi(up)} kg:aan</button>`;
+if(!o.f)h+=`<div><label for="kg-${x}">${o.bw?'Lisäpaino, kg (tyhjä = kehonpaino)':o.kp?'Työpaino, kg per käsipaino':'Työpaino, kg'}</label><div class="wt"><button id="m-${x}" data-a="step" data-x="${x}" data-n="-2.5" aria-label="Vähennä 2,5 kg">−2,5</button><input id="kg-${x}" data-f="kg" data-x="${x}" inputmode="decimal" autocomplete="off" value="${fi(c.kg)}" placeholder="–"><button id="p-${x}" data-a="step" data-x="${x}" data-n="2.5" aria-label="Lisää 2,5 kg">+2,5</button></div></div>
+<div><span class="note">Lämmittelysarjat</span><div class="wu">${warm(v).map((w,j)=>`<button id="w-${x}-${j}" data-a="wu" data-x="${x}" data-n="${j}" aria-pressed="${!!d.w[v]?.[j]}"><b data-w="${j}">${w.kg}</b>${w.t}</button>`).join('')}</div></div>`;
+h+=`<div><div class="st h"><span>Sarja</span><span>kg</span><span>${o.sec?'sekuntia':'toistot'}</span><span>tehty</span></div>${pl.map((s,j)=>{const e=d.s[v]?.[j]||{};return `<div class="st"><span><b>${o.f?'Uupumukseen':s.lo+'–'+s.hi+' toistoa'}</b><small>${s.drop?'−10 % painosta':''}${j===pl.length-1&&!o.f?(s.drop?', ':'')+'niin monta kuin nousee':''}</small></span><input id="k-${x}-${j}" data-f="sk" data-x="${x}" data-n="${j}" inputmode="decimal" autocomplete="off" aria-label="Sarja ${j+1}, kg" value="${fi(e.kg)}" placeholder="${s.kg==null?'–':fi(s.kg)}"><input id="r-${x}-${j}" data-f="sr" data-x="${x}" data-n="${j}" inputmode="numeric" autocomplete="off" aria-label="Sarja ${j+1}, ${o.sec?'sekuntia':'toistot'}" value="${fi(e.r)}" placeholder="${o.f?'–':s.lo}"><button class="tk" id="k${x}${j}" data-a="tick" data-x="${x}" data-n="${j}" aria-pressed="${!!e.d}" aria-label="Sarja ${j+1} tehty">${CK}</button></div>`}).join('')}</div><div class="row">`;
+if(more(v))h+=c.n?`<button id="n-${x}" data-a="sets" data-x="${x}" data-n="0">Poista lisäsarja</button>`:`<button id="n-${x}" data-a="sets" data-x="${x}" data-n="1">Lisää sarja</button>`;
+if(i)h+=`<button id="u-${x}" data-a="mv" data-x="${x}" data-n="-1">Siirrä ylös</button>`;
+if(i<n-1)h+=`<button id="d-${x}" data-a="mv" data-x="${x}" data-n="1">Siirrä alas</button>`;
+return h+'</div></div></div>'}
+
+const PL=[92,92,84,84,70,70,56,56];
+function draw(){late=false;const f=document.activeElement?.id,o=order(),n=o.filter(x=>rowsDone(vid(x))).length,S=sess();
+$('ttl').textContent='Treeni '+wk;for(const w of 'AB')$('ab-'+w).setAttribute('aria-pressed',w===wk);
+const m=new Date();m.setHours(0,0,0,0);m.setDate(m.getDate()-(m.getDay()+6)%7);const wn=S.filter(s=>s.at>=m).length;
+$('meta').textContent=S[0]?`Viimeksi ${S[0].w} ${day(S[0].at)} · Tällä viikolla ${wn} ${wn===1?'treeni':'treeniä'}, tavoite 2–3.`:'Aloita A:sta. 2–3 treeniä viikossa, lepo välissä.';
+$('bar').innerHTML='<rect x="2" y="46" width="356" height="8" rx="3" fill="#f3dde0"/><rect x="92" y="38" width="6" height="24" rx="2" fill="#f3dde0"/><rect x="262" y="38" width="6" height="24" rx="2" fill="#f3dde0"/>'+PL.map((h,i)=>{const x=o[i],on=rowsDone(vid(x));return [91-(i+1)*10.6,269+i*10.6].map(X=>`<rect x="${X}" y="${50-h/2}" width="9.6" height="${h}" rx="2.5" fill="${on?col(x):'#7d0a1c'}" opacity="${on?1:.55}"/>`).join('')}).join('');
+$('cnt').textContent=n+' / 8 liikettä tehty';
+$('list').innerHTML=o.map((x,i)=>card(x,i,8)).join('')+(get('o-'+wk,{}).o&&o.join()!==P[wk].join()?'<button id="ro" data-a="ro" style="margin-top:14px">Palauta ohjelman järjestys</button>':'');
+$('done').textContent=sure?`${n} / 8 tehty. Tallenna silti?`:'Lopeta ja tallenna treeni';
+const s=last&&D[last]&&!D[last].del?D[last]:null;
+$('msg').innerHTML=s?`<div class="msg"><h3>Treeni ${s.w} tallessa</h3><p>${s.ex.some(e=>e.full&&!V[e.v]?.f)?'Seuraavalla kerralla lisää painoa: '+s.ex.filter(e=>e.full&&!V[e.v]?.f).map(e=>esc(V[e.v]?.n||e.v)).join(', ')+'.':'Pidä samat painot, kunnes saat täydet sarjat.'} Seuraavaksi lepo ja sitten treeni ${s.w==='A'?'B':'A'}.</p><div class="row"><button id="undo" data-a="undo">Kumoa ja jatka treeniä</button><button id="okm" data-a="okm">Selvä</button></div></div>`:flash?`<p class="warn" style="margin-bottom:12px">${flash}</p>`:'';
+hist(S);
+for(const t of['treeni','kehitys','ohjeet']){$('v-'+t).hidden=t!==tab;$('t-'+t).setAttribute('aria-pressed',t===tab)}
+if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
+
+function hist(S){const by={};for(const s of [...S].reverse())for(const e of s.ex)if(V[e.v]&&e.sets[0]?.kg!=null)(by[e.v]??=[]).push(e.sets[0].kg);
+$('prog').innerHTML=Object.entries(by).map(([v,k])=>{const lo=Math.min(...k),hi=Math.max(...k),xy=k.map((q,i)=>[k.length<2?104:4+i*100/(k.length-1),hi===lo?18:32-(q-lo)/(hi-lo)*28]),z=xy.at(-1),df=k.at(-1)-k[0];return `<div class="pr" style="--c:${vcol(v)}"><span><b>${V[v].n}</b><small>${k.length<2?'1 treeni':k.length+' treeniä, '+(df>0?'+':df<0?'−':'±')+fi(Math.abs(df))+' kg'}</small></span><svg viewBox="0 0 110 36" aria-hidden="true"><polyline points="${xy.map(p=>p.join()).join(' ')}" fill="none" stroke="var(--c)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${z[0]}" cy="${z[1]}" r="4.5" fill="var(--c)"/></svg><span class="kg">${fi(k.at(-1))} kg</span></div>`}).join('')||'<p class="dim" style="margin-top:8px">Kun tallennat ensimmäisen treenin, painojen kehitys näkyy tässä liikkeittäin.</p>';
+const was=new Set([...document.querySelectorAll('#hist details[open]')].map(e=>e.id));
+const gone=Object.entries(D).filter(([i,d])=>i.startsWith('s-')&&d.del&&now()-d.t<6e5&&d.u);
+$('hist').innerHTML=gone.map(([i,d])=>`<div class="warn row" style="align-items:center;justify-content:space-between;margin-top:8px"><span>Treeni ${esc(d.w)} ${day(d.at)} poistettu</span><button id="b-${esc(i)}" data-a="back" data-x="${esc(i)}">Palauta</button></div>`).join('')+(S.map(s=>`<details id="${esc(s.id)}"${was.has(s.id)?' open':''}><summary><span>Treeni ${esc(s.w)}, ${day(s.at)}</span><span class="dim">${s.ex.length} liikettä</span></summary>${s.ex.map(e=>`<div class="se"><span>${esc(V[e.v]?.n||e.v)}</span><span>${e.sets.map(q=>esc(setTxt(e,q))).join('<br>')}</span></div>`).join('')}<button data-a="del" data-x="${esc(s.id)}" style="margin:8px 0">Poista treeni</button></details>`).join('')||'<p class="dim" style="margin-top:8px">Ei vielä tallennettuja treenejä.</p>')}
+
+// painon vaihto: päivitä kentät paikallaan, kohdistus säilyy
+function setKg(x,kg,typed){const v=vid(x);put('v-'+v,{...cfg(v),kg});const d=draft();if(d.s[v]){d.s[v]=d.s[v].map(s=>s?.d?s:{...s,kg:null});put('d-'+wk,d)}
+if(!typed)return draw();
+plan(v).forEach((s,j)=>{const e=$('k-'+x+'-'+j);if(e){e.placeholder=s.kg==null?'–':fi(s.kg);e.value=fi(d.s[v]?.[j]?.kg)}});
+warm(v).forEach((w,j)=>{const b=document.querySelector(`#w-${x}-${j} b`);if(b)b.textContent=w.kg});
+document.querySelector(`[data-sum="${x}"]`).textContent=kg!=null?fi(kg)+' kg':''}
+function setRow(x,j,o){const v=vid(x),d=draft();const a=d.s[v]??=[];while(a.length<=j)a.push({});a[j]={...a[j],...o};put('d-'+wk,d);return a[j]}
+
+const A={
+tab(x){tab=x;draw();scrollTo(0,0)},
+ab(x){wk=x;open=null;sure=false;last=null;flash='';openNext();draw()},
+open(x){open=open===x?null:x;draw()},
+step(x,n){setKg(x,Math.max(0,(cfg(vid(x)).kg??0)+n)||null)},
+up(x){setKg(x,raise(vid(x)))},
+wu(x,j){const v=vid(x),d=draft(),a=d.w[v]??=[false,false,false];a[j]=!a[j];put('d-'+wk,d);draw()},
+tick(x,j){last=null;flash='';sure=false;const v=vid(x),s=plan(v)[j],e=get('d-'+wk,{s:{}}).s[v]?.[j]||{};
+setRow(x,j,e.d?{d:false}:{d:true,kg:e.kg??s.kg,r:e.r??(V[v].f?null:s.lo)});
+if(!e.d&&rowsDone(v)){openNext();draw();if(open)$('x-'+open).scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}else draw()},
+sets(x,n){const v=vid(x);put('v-'+v,{...cfg(v),n});draw()},
+mv(x,n){const o=[...order()],i=o.indexOf(x);[o[i],o[i+n]]=[o[i+n],o[i]];put('o-'+wk,{o});draw()},
+ro(){put('o-'+wk,{o:P[wk]});draw()},
+finish(){const d=draft(),ex=[];for(const x of order()){const v=vid(x),pl=plan(v),all=(d.s[v]||[]).slice(0,pl.length),sets=all.filter(s=>s?.d).map(s=>({kg:s.kg??null,r:s.r??null}));if(sets.length)ex.push({x,v,sets,full:sets.length===pl.length&&!V[v].f&&pl.every((p,i)=>(all[i].r??0)>=p.hi)})}
+if(!ex.length){flash='Merkitse ensin vähintään yksi sarja tehdyksi.';draw();scrollTo(0,0);return}
+if(!sure&&order().some(x=>!rowsDone(vid(x)))){sure=true;draw();return}
+const at=now();last='s-'+at;put(last,{w:wk,at,ex,draft:d});put('d-'+wk,{s:{},w:{}});sure=false;flash='';open=null;draw();scrollTo(0,0)},
+undo(){const s=D[last];put('d-'+s.w,s.draft);put(last,{...s,del:true,u:false});wk=s.w;last=null;openNext();draw()},
+okm(){wk=D[last].w==='A'?'B':'A';last=null;openNext();draw()},
+del(x){put(x,{...D[x],del:true,u:true});draw()},
+back(x){put(x,{...D[x],del:false});draw()}};
+function openNext(){open=order().find(x=>!rowsDone(vid(x)))||null}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.x,b.dataset.n==null?undefined:+b.dataset.n)});
+document.addEventListener('input',e=>{const{f,x,n}=e.target.dataset;if(!f)return;const v=num(e.target.value);if(f==='kg')setKg(x,v,true);else setRow(x,+n,f==='sk'?{kg:v}:{r:v==null?null:Math.round(v)})});
+document.addEventListener('change',e=>{if(e.target.id.startsWith('sel-')){put('e-'+e.target.dataset.x,{v:e.target.value});draw()}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(late&&!document.activeElement?.matches('input,select'))draw()},50));
+document.addEventListener('focusin',e=>{if(e.target.matches('input'))e.target.select()});
+addEventListener('online',pull);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+for(const t of['click','input'])$('list').addEventListener(t,()=>touched=true,true);
+
+// kirjautuminen
+const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
+const cfgOk=window.SUPABASE_URL?.startsWith('https://')&&window.SUPABASE_KEY&&!window.SUPABASE_KEY.startsWith('LIITÄ');
+const sb=cfgOk?supabase.createClient(window.SUPABASE_URL,window.SUPABASE_KEY):null;
+let mode='in';
+function enter(id,email){if(uid===id){if(email)$('who').textContent=email;return}
+uid=id;ready=false;remote={};failed=false;last=null;flash='';sure=false;touched=false;tab='treeni';$('accm').textContent='';D={};try{D=JSON.parse(ls.get(KEY()))||{}}catch{}
+ls.set('treeni-user',JSON.stringify({id,email:email||''}));$('who').textContent=email||'';$('pu').value=email||'';document.body.classList.remove('out');wk=next();openNext();draw();sync()}
+function leave(){if(uid&&ready&&!dirty().length)ls.del(KEY());clearTimeout(tm);uid=null;ready=false;D={};remote={};ls.del('treeni-user');document.body.classList.add('out');$('pw').value=''}
+const err=e=>{const c=e?.code||'',m=e?.message||'';return c==='invalid_credentials'?'Sähköposti tai salasana on väärin.':c==='user_already_exists'||c==='email_exists'?'Tällä sähköpostilla on jo tili. Kirjaudu sisään.':c==='signup_disabled'?'Uusien tilien luonti on suljettu. Pyydä ylläpitäjää avaamaan se.':c==='weak_password'?'Salasana on liian heikko. Käytä vähintään 8 merkkiä.':c==='same_password'?'Uusi salasana on sama kuin vanha.':c==='email_not_confirmed'?'Sähköpostia ei ole vahvistettu.':/fetch|network|load failed/i.test(m)?'Ei yhteyttä. Tarkista verkko ja yritä uudelleen.':'Ei onnistunut: '+m};
+$('asw').onclick=()=>{mode=mode==='in'?'up':'in';const u=mode==='up';$('ago').textContent=u?'Luo tili':'Kirjaudu';$('asw').textContent=u?'Onko sinulla jo tili? Kirjaudu':'Uusi käyttäjä? Luo tili';$('pw').autocomplete=u?'new-password':'current-password';$('aerr').textContent=u?'Salasanassa vähintään 8 merkkiä.':''};
+$('af').onsubmit=async e=>{e.preventDefault();if(!sb)return;$('ago').disabled=true;$('aerr').textContent='';const c={email:$('em').value.trim(),password:$('pw').value};
+try{const{data,error}=mode==='up'?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+if(error)$('aerr').textContent=err(error);else if(!data.session)$('aerr').textContent='Tili odottaa sähköpostin vahvistusta. Ylläpitäjä voi poistaa vahvistuksen käytöstä Supabasessa.';else{$('pw').value='';enter(data.session.user.id,data.session.user.email);pull()}}catch(x){$('aerr').textContent=err(x)}$('ago').disabled=false};
+$('pf').onsubmit=async e=>{e.preventDefault();$('pgo').disabled=true;try{const{error}=await sb.auth.updateUser({password:$('np').value});$('accm').textContent=error?err(error):'Salasana vaihdettu.';if(!error)$('np').value=''}catch(x){$('accm').textContent=err(x)}$('pgo').disabled=false};
+const twice=(b,txt,msg,fn)=>{const o=b.textContent;let on=0;b.onclick=async()=>{if(!on&&(msg=typeof msg==='function'?msg:(m=>()=>m)(msg))()){on=1;b.textContent=txt;$('accm').textContent=msg();setTimeout(()=>{on=0;b.textContent=o},8000);return}on=0;b.textContent=o;$('accm').textContent='';await fn()}};
+twice($('out'),'Kirjaudu silti ulos',()=>dirty().length?'Osa merkinnöistä ei ole vielä tilillä. Ne jäävät tähän puhelimeen ja siirtyvät, kun kirjaudut tässä uudelleen.':'',async()=>{leave();try{await sb.auth.signOut({scope:'local'})}catch{}});
+twice($('wipe'),'Poista pysyvästi','Tämä poistaa kaikki treenisi ja painosi. Poistoa ei voi perua. Kirjaudu ensin ulos muilla laitteilla, muuten ne voivat palauttaa tiedot.',async()=>{try{const{error}=await sb.from('treeni_docs').delete().eq('user_id',uid);if(error)throw error;D={};remote={};last=null;local();wk='A';openNext();draw();$('accm').textContent='Treenitietosi on poistettu.'}catch(x){$('accm').textContent=err(x)}});
+
+if(!sb){$('authsub').textContent='Sivua ei ole vielä yhdistetty tietokantaan. Lisää osoite ja avain config.js-tiedostoon.';$('af').hidden=true}
+else{let u=null;try{u=JSON.parse(ls.get('treeni-user'))}catch{}
+if(u?.id)enter(u.id,u.email); // avautuu heti myös ilman verkkoa
+sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>{if(ses){enter(ses.user.id,ses.user.email);pull()}else if(ev==='SIGNED_OUT'&&uid)leave()},0));
+sb.auth.getSession().then(({data,error})=>{if(!data?.session&&!error&&navigator.onLine&&uid)leave()}).catch(()=>{})}
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
