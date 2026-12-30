@@ -34,14 +34,14 @@ create or replace function public.treeni_avaa(salasana text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare s treeni.asetus; uusi text;
 begin
-  select * into s from treeni.asetus for update;
+  select * into s from treeni.asetus a where a.yksi for update;
   if not found then return jsonb_build_object('ok', false, 'syy', 'asetus'); end if;
   if s.jakso < now() - interval '10 minutes' then
-    update treeni.asetus set vaaria = 0, jakso = now(); s.vaaria := 0;
+    update treeni.asetus a set vaaria = 0, jakso = now() where a.yksi; s.vaaria := 0;
   end if;
   if s.vaaria >= 10 then return jsonb_build_object('ok', false, 'syy', 'odota'); end if;
   if s.salasana is distinct from extensions.crypt(left(lower(trim(coalesce(treeni_avaa.salasana, ''))), 72), s.salasana) then
-    update treeni.asetus set vaaria = s.vaaria + 1;
+    update treeni.asetus a set vaaria = s.vaaria + 1 where a.yksi;
     return jsonb_build_object('ok', false, 'syy', 'vaara');
   end if;
   uusi := encode(extensions.gen_random_bytes(32), 'hex');
