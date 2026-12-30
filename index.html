@@ -34,13 +34,13 @@ h1{font-size:42px}
 .ab{display:flex;background:#7d0a1c;border-radius:10px;padding:4px}
 .ab button{background:none;color:#fff;width:54px;font:700 22px "Barlow Condensed",sans-serif;padding:0}
 .ab [aria-pressed=true]{background:#fff;color:var(--red)}
-.us{display:flex;align-items:center;gap:10px;font-weight:600;}.ur{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}#t-tilasto{background:#7d0a1c;color:#fff;border:1.5px solid #e58b99}#t-tilasto[aria-pressed=true]{background:#fff;color:var(--red)}header.mini :is(.top,#meta,#bar,#cnt){display:none}header.mini .ur{margin:0}.us select{width:auto;min-width:104px;height:44px;background:#7d0a1c;border-color:#e58b99;color:#fff;font-weight:600}
+.us{display:flex;align-items:center;gap:8px;font-weight:600;}.ur{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}.ur button{padding:8px 11px}:is(#t-tilasto,#t-profiili){background:#7d0a1c;color:#fff;border:1.5px solid #e58b99}:is(#t-tilasto,#t-profiili)[aria-pressed=true]{background:#fff;color:var(--red)}header.mini :is(.top,#meta,#bar,#cnt){display:none}header.mini .ur{margin:0}.us select{width:auto;min-width:92px;height:44px;background:#7d0a1c;border-color:#e58b99;color:#fff;font-weight:600}
 #bar{display:block;width:100%;max-width:520px;margin:8px auto 2px}
 #bar rect{transition:opacity .25s}
 header :focus-visible{outline-color:#fff}
 </style>
 <header><div class="w">
-<div class="ur"><label class="us">Käyttäjä<select id="usr"></select></label><button id="t-tilasto" data-a="tab" data-x="tilasto">TILASTO</button></div>
+<div class="ur"><div class="us"><select id="usr" aria-label="Käyttäjä"></select><button id="t-profiili" data-a="tab" data-x="profiili">PROFIILI</button></div><button id="t-tilasto" data-a="tab" data-x="tilasto">TILASTO</button></div>
 <div class="top"><h1 id="ttl">Treeni A</h1><div class="ab" role="group" aria-label="Valitse treeni"><button id="ab-A" data-a="ab" data-x="A">A</button><button id="ab-B" data-a="ab" data-x="B">B</button></div></div>
 <p id="meta"></p>
 <svg id="bar" viewBox="0 0 360 100" role="img" aria-label="Levytanko, johon tulee levypari jokaisesta tehdystä liikkeestä"></svg>
@@ -99,6 +99,17 @@ nav .w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{backg
 </style>
 <section id="v-tilasto" hidden><div class="mo"><button id="mo-p" data-a="mon" data-n="-1" aria-label="Edellinen kuukausi">‹</button><h2 id="mo-t"></h2><button id="mo-n" data-a="mon" data-n="1" aria-label="Seuraava kuukausi">›</button></div><div class="duo" id="duo"></div>
 <p class="dim" style="margin-top:20px;font-size:15px">Vihreä on treenipäivä, harmaa päivä ilman treeniä. Kun painat Lopeta ja tallenna treeni, päivä muuttuu vihreäksi ja saat pokaalin. Tavoite on 2–3 treeniä viikossa, vähintään yksi.</p></section>
+<style>
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.fg input{height:50px;font-size:18px}
+.chip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip button{border:1.5px solid var(--line)}.chip [aria-pressed=true]{background:var(--c);color:#1a0b0d;border-color:var(--c)}
+#gr svg{display:block;width:100%;height:230px;overflow:visible}#gr text{font:500 13px Barlow,sans-serif;fill:var(--dim)}#gr text.v{fill:var(--ink);font-weight:600;font-size:14px}
+.now{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px}.now b{font:700 34px/1.1 "Barlow Condensed",sans-serif;display:block}
+.me{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+</style>
+<section id="v-profiili" hidden><h2 id="pr-t"></h2><div class="now" id="now"></div><div id="gr"></div>
+<h2 style="margin-top:30px">Uusi mittaus</h2><p class="dim" style="font-size:15px">Täytä vain ne, jotka mittasit. Harmaalla näkyy edellinen lukema.</p>
+<form id="mf"><div class="fg" id="mi"></div><p class="err" id="merr" role="status"></p><button class="big" style="margin:0">Tallenna mitat</button></form>
+<h2 style="margin-top:34px">Mittaukset</h2><div id="ml"></div></section>
 <section id="v-ohjeet" class="oh" hidden><h2>Ohjelman ohjeet</h2>
 <h3>Rytmi</h3><p>Tee A, lepo, B, lepo ja toista. 2–3 treeniä viikossa.</p>
 <h3>Lämmittely</h3><p>Halutessasi 5–10 min cardiolaitteella ennen treeniä, ei hengästymistä. Ennen jokaista liikettä lämmittelysarjat keskittyen ja oikealla tekniikalla:</p>
@@ -107,8 +118,8 @@ nav .w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{backg
 <h3>Viimeinen sarja</h3><p>Tee niin monta toistoa kuin uskallat, kunnes tuntuu, ettei seuraava enää nouse.</p>
 <h3>Sarjojen määrä</h3><p>Aloita pienimmällä määrällä. Jos palaudut hyvin ja haluat enemmän lihaskasvua, lisää yksi sarja.</p>
 <h3>Ensimmäiset viikot</h3><p>Käytä 1–2 viikkoa sopivien painojen etsimiseen.</p>
-<h2 style="margin-top:36px">Tiedot</h2><p>Merkinnät tallentuvat verkkoon yhteisen salasanan taakse. Salasanan tietävät näkevät molempien käyttäjien treenit.</p>
-<div class="row" style="margin-top:12px"><button id="out">Lukitse tämä puhelin</button><button id="wipe">Poista valitun käyttäjän treenit</button></div><p class="err" id="accm" role="status"></p></section>
+<h2 style="margin-top:36px">Tiedot</h2><p>Merkinnät tallentuvat verkkoon yhteisen salasanan taakse. Salasanan tietävät näkevät molempien käyttäjien treenit ja mitat.</p>
+<div class="row" style="margin-top:12px"><button id="out">Lukitse tämä puhelin</button><button id="wipe">Poista valitun käyttäjän tiedot</button></div><p class="err" id="accm" role="status"></p></section>
 </main>
 <nav><div class="w"><button id="t-treeni" data-a="tab" data-x="treeni">Treeni</button><button id="t-kehitys" data-a="tab" data-x="kehitys">Kehitys</button><button id="t-ohjeet" data-a="tab" data-x="ohjeet">Ohjeet</button></div></nav>
 <script src="config.js"></script>
@@ -194,6 +205,24 @@ const cfg=v=>get('v-'+v,{kg:null,n:0});
 const draft=()=>JSON.parse(JSON.stringify(get('d-'+wk,{s:{},w:{}})));
 const order=()=>{const o=get('o-'+wk,{}).o;return o&&o.length===8&&P[wk].every(x=>o.includes(x))?o:P[wk]};
 const sess=()=>Object.entries(D).filter(([i,d])=>i.startsWith(pre+'s-')&&!d.del).map(([i,d])=>({id:i,...d})).sort((a,b)=>b.at-a.at);
+// profiili: mittaukset päivittäin (m-VVVV-KK-PP), pituus omassa dokumentissaan. Älä muuta avaimia.
+const M=[['paino','Paino','kg',30,300,'#ffd12e'],['vyotaro','Vyötärö','cm',40,200,'#6aa8ff'],['rinta','Rinta','cm',50,200,'#45d483'],['hauis','Hauis','cm',15,70,'#ff9d42'],['reisi','Reisi','cm',25,110,'#b995ff'],['lantio','Lantio','cm',50,200,'#3bd3e3']];
+let mk='paino';
+const meas=()=>Object.entries(D).filter(([i,d])=>i.startsWith(pre+'m-')&&!d.del&&d.v).map(([i,d])=>({id:i,...d})).sort((a,b)=>a.at-b.at);
+const ser=(L,k)=>L.filter(d=>Number.isFinite(d.v[k])).map(d=>[d.at,d.v[k]]);
+function prof(){const L=meas(),P_=get('prof',{}),have=M.filter(m=>ser(L,m[0]).length);
+$('pr-t').textContent=USERS.find(u=>u.pre===pre).n+', profiili';
+$('now').innerHTML=(P_.pituus?`<span><b>${fi(P_.pituus)} cm</b><span class="dim">Pituus</span></span>`:'')+have.map(m=>{const v=ser(L,m[0]),df=v.at(-1)[1]-v[0][1];return `<span><b>${fi(v.at(-1)[1])} ${m[2]}</b><span class="dim">${m[1]}${v.length>1?' ('+(df>0?'+':df<0?'−':'±')+fi(Math.abs(df))+')':''}</span></span>`}).join('');
+for(const m of [['pituus'],...M]){const e=$('m-'+m[0]),v=m[0]==='pituus'?P_.pituus:ser(L,m[0]).at(-1)?.[1];e.placeholder=v==null?'–':fi(v)}
+if(!have.some(m=>m[0]===mk)&&have.length)mk=have[0][0];
+$('gr').innerHTML=have.length?`<div class="chip" role="group" aria-label="Valitse mitta">${have.map(m=>`<button id="c-${m[0]}" data-a="mk" data-x="${m[0]}" style="--c:${m[5]}" aria-pressed="${m[0]===mk}">${m[1]}</button>`).join('')}</div><svg id="gs" role="img"></svg>`:'<p class="dim" style="margin-top:12px">Tallenna ensimmäinen mittaus, niin graafi alkaa piirtyä tähän.</p>';
+if(have.length)graph(M.find(m=>m[0]===mk),ser(L,mk));
+const gone=Object.entries(D).filter(([i,d])=>i.startsWith(pre+'m-')&&d.del&&now()-d.t<6e5);
+$('ml').innerHTML=gone.map(([i,d])=>`<div class="warn me" style="margin-top:8px"><span>${day(d.at)} poistettu</span><button data-a="back" data-x="${esc(i)}">Palauta</button></div>`).join('')+([...L].reverse().map(d=>`<div class="me"><span><b>${new Date(d.at).toLocaleDateString('fi-FI')}</b><br>${M.filter(m=>Number.isFinite(d.v[m[0]])).map(m=>m[1]+' '+fi(d.v[m[0]])+' '+m[2]).join(', ')}</span><button data-a="mdel" data-x="${esc(d.id)}">Poista</button></div>`).join('')||'<p class="dim" style="margin-top:8px">Ei vielä mittauksia.</p>')}
+function graph(m,v){const g=$('gs'),W=g.clientWidth||320,H=230,l=42,r=22,t=26,b=30,ys=v.map(p=>p[1]);let lo=Math.min(...ys),hi=Math.max(...ys);const pad=Math.max((hi-lo)*.15,1);lo-=pad;hi+=pad;
+const a=v[0][0],z=v.at(-1)[0],X=q=>z===a?(l+W-r)/2:l+(q-a)/(z-a)*(W-l-r),Y=q=>t+(hi-q)/(hi-lo)*(H-t-b),dt=q=>new Date(q).toLocaleDateString('fi-FI',{day:'numeric',month:'numeric'});
+g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.setAttribute('aria-label',`${m[1]}: ${v.map(p=>dt(p[0])+' '+fi(p[1])+' '+m[2]).join(', ')}`);
+g.innerHTML=[0,.5,1].map(k=>{const q=lo+(hi-lo)*k;return `<line x1="${l}" x2="${W-r}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(q)+4}" text-anchor="end">${fi(Math.round(q*10)/10)}</text>`}).join('')+`<polyline points="${v.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${m[5]}" stroke-width="3" stroke-linejoin="round"/>`+v.map((p,i)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5" fill="${m[5]}" stroke="var(--bg)" stroke-width="2"/>${v.length<7||i===0||i===v.length-1?`<text class="v" x="${X(p[0])}" y="${Y(p[1])-12}" text-anchor="middle">${fi(p[1])}</text>`:''}`).join('')+(z===a?`<text x="${X(a)}" y="${H-6}" text-anchor="middle">${dt(a)}</text>`:`<text x="${l}" y="${H-6}">${dt(a)}</text><text x="${W-r}" y="${H-6}" text-anchor="end">${dt(z)}</text>`)}
 // tilasto: treenipäivät käyttäjittäin
 let mo=0;
 const CUP='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 7H3.5c0 6 2 9 6.5 9.5M24 7h4.500c0 6-2 9-6.500 9.500" fill="none" stroke="#e0a800" stroke-width="2.600" stroke-linecap="round"/><path d="M8 3h16v8c0 6-3.500 9.500-8 9.500S8 17 8 11z" fill="#ffd12e"/><path d="M11 5.500h2.600v6c0 2.200.6 3.800 1.600 5-2.800-.6-4.200-2.700-4.200-5.500z" fill="#fff3b8"/><path d="M14.400 20h3.200v4h-3.200z" fill="#e0a800"/><path d="M9.500 24h13a1 1 0 0 1 1 1v4h-15v-4a1 1 0 0 1 1-1z" fill="#ffd12e"/></svg>';
@@ -248,8 +277,9 @@ $('list').innerHTML=o.map((x,i)=>card(x,i,8)).join('')+(get('o-'+wk,{}).o&&o.joi
 $('done').textContent=sure?`${n} / 8 tehty. Tallenna silti?`:'Lopeta ja tallenna treeni';
 const s=last&&D[last]&&!D[last].del?D[last]:null;
 $('msg').innerHTML=s?`<div class="msg"><h3>Treeni ${s.w} tallessa</h3><p>${s.ex.some(e=>e.full&&!V[e.v]?.f)?'Seuraavalla kerralla lisää painoa: '+s.ex.filter(e=>e.full&&!V[e.v]?.f).map(e=>esc(V[e.v]?.n||e.v)).join(', ')+'.':'Pidä samat painot, kunnes saat täydet sarjat.'} Seuraavaksi lepo ja sitten treeni ${s.w==='A'?'B':'A'}.</p><div class="row"><button id="undo" data-a="undo">Kumoa ja jatka treeniä</button><button id="okm" data-a="okm">Selvä</button></div></div>`:flash?`<p class="warn" style="margin-bottom:12px">${flash}</p>`:'';
-hist(S);stats();document.querySelector('header').classList.toggle('mini',tab==='tilasto');
-for(const t of['treeni','kehitys','ohjeet','tilasto']){$('v-'+t).hidden=t!==tab;$('t-'+t).setAttribute('aria-pressed',t===tab)}
+hist(S);stats();document.querySelector('header').classList.toggle('mini',tab==='tilasto'||tab==='profiili');
+for(const t of['treeni','kehitys','ohjeet','tilasto','profiili']){$('v-'+t).hidden=t!==tab;$('t-'+t).setAttribute('aria-pressed',t===tab)}
+prof();
 if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
 
 function hist(S){const by={};for(const s of [...S].reverse())for(const e of s.ex)if(V[e.v]&&e.sets[0]?.kg!=null)(by[e.v]??=[]).push(e.sets[0].kg);
@@ -267,7 +297,9 @@ document.querySelector(`[data-sum="${x}"]`).textContent=kg!=null?fi(kg)+' kg':''
 function setRow(x,j,o){const v=vid(x),d=draft();const a=d.s[v]??=[];while(a.length<=j)a.push({});a[j]={...a[j],...o};put('d-'+wk,d);return a[j]}
 
 const A={
-tab(x){if(x==='tilasto'&&tab===x)x='treeni';tab=x;mo=0;draw();scrollTo(0,0);if(x==='tilasto')pull()},
+tab(x){if((x==='tilasto'||x==='profiili')&&tab===x)x='treeni';tab=x;mo=0;draw();scrollTo(0,0);if(x==='tilasto')pull()},
+mk(x){mk=x;prof();$('c-'+x)?.focus({preventScroll:true})},
+mdel(x){raw(x,{...D[x],del:true});draw()},
 mon(x,n){mo=Math.min(0,mo+n);stats()},
 ab(x){wk=x;open=null;sure=false;last=null;flash='';openNext();draw()},
 open(x){open=open===x?null:x;draw()},
@@ -298,9 +330,18 @@ addEventListener('online',pull);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 for(const t of['click','input'])$('list').addEventListener(t,()=>touched=true,true);
 
+$('mi').innerHTML=[['paino','Paino','kg'],['pituus','Pituus','cm'],...M.slice(1)].map(m=>`<label class="lb">${m[1]}, ${m[2]}<input id="m-${m[0]}" inputmode="decimal" autocomplete="off"></label>`).join('');
+const mclr=()=>{for(const e of $('mi').querySelectorAll('input'))e.value='';$('merr').textContent=''};
+$('mf').onsubmit=e=>{e.preventDefault();const v={};let h=null;for(const m of [['pituus','Pituus','cm',100,230],...M]){const q=$('m-'+m[0]).value.trim();if(!q)continue;const n=/^\d+([.,]\d+)?$/.test(q)?num(q):null;if(n==null||n<m[3]||n>m[4]){$('merr').textContent=`Tarkista ${m[1].toLowerCase()}: anna luku väliltä ${m[3]}–${m[4]} ${m[2]}.`;$('m-'+m[0]).focus();return}if(m[0]==='pituus')h=n;else v[m[0]]=n}
+if(h==null&&!Object.keys(v).length){$('merr').textContent='Täytä vähintään yksi mitta.';return}
+if(h!=null)put('prof',{pituus:h});
+if(Object.keys(v).length){const d=new Date(),id='m-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),o=get(id);put(id,{at:now(),v:{...(o&&!o.del?o.v:{}),...v}});mk=Object.keys(v).includes(mk)?mk:Object.keys(v)[0]}
+document.activeElement?.blur();mclr();draw();$('merr').textContent='Tallennettu.';scrollTo(0,0)};
+addEventListener('resize',()=>{if(tab==='profiili')prof()});
+
 // kirjautuminen
 $('usr').innerHTML=USERS.map(u=>`<option value="${u.pre}">${u.n}</option>`).join('');
-$('usr').onchange=e=>{pre=e.target.value;ls.set('treeni-kayttaja',pre);e.target.blur();last=null;flash='';sure=false;$('accm').textContent='';wk=next();openNext();draw();scrollTo(0,0)};
+$('usr').onchange=e=>{mclr();pre=e.target.value;ls.set('treeni-kayttaja',pre);e.target.blur();last=null;flash='';sure=false;$('accm').textContent='';wk=next();openNext();draw();scrollTo(0,0)};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 // tietokannan funktiot, virheen message on palvelimen antama syy
 async function api(fn,body){const r=await fetch(window.SUPABASE_URL+'/rest/v1/rpc/treeni_'+fn,{method:'POST',headers:{apikey:window.SUPABASE_KEY,'content-type':'application/json'},body:JSON.stringify(body)});
@@ -315,7 +356,7 @@ if(r.ok){ls.set('treeni-kayttaja',$('who').value);$('pw').value='';enter(r.avain
 catch(x){$('aerr').textContent=x instanceof TypeError?'Ei yhteyttä. Tarkista verkko ja yritä uudelleen.':'Palvelin vastasi virheellä: '+x.message}$('ago').disabled=false};
 const twice=(b,txt,msg,fn)=>{const o=b.textContent;let on=0;b.onclick=async()=>{if(!on&&(msg=typeof msg==='function'?msg:(m=>()=>m)(msg))()){on=1;b.textContent=txt;$('accm').textContent=msg();setTimeout(()=>{on=0;b.textContent=o},8000);return}on=0;b.textContent=o;$('accm').textContent='';await fn()}};
 twice($('out'),'Lukitse silti',()=>dirty().length?'Osa merkinnöistä ei ole vielä verkossa. Ne jäävät tähän puhelimeen ja siirtyvät, kun avaat sivun uudelleen salasanalla.':'',async()=>leave());
-twice($('wipe'),'Poista pysyvästi',()=>'Tämä poistaa käyttäjän '+USERS.find(u=>u.pre===pre).n+' kaikki treenit ja painot. Poistoa ei voi perua. Lukitse ensin muut laitteet, muuten ne voivat palauttaa tiedot.',async()=>{try{const ids=[...new Set([...Object.keys(D),...Object.keys(remote)])].filter(mine);for(let i=0;i<ids.length;i+=50){await api('poista',{avain:uid,tunnisteet:ids.slice(i,i+50)})}for(const i of ids){delete D[i];delete remote[i]}last=null;local();wk='A';openNext();draw();$('accm').textContent='Treenitiedot on poistettu.'}catch{$('accm').textContent='Poisto ei onnistunut. Tarkista yhteys ja yritä uudelleen.'}});
+twice($('wipe'),'Poista pysyvästi',()=>'Tämä poistaa käyttäjän '+USERS.find(u=>u.pre===pre).n+' kaikki treenit, painot ja mitat. Poistoa ei voi perua. Lukitse ensin muut laitteet, muuten ne voivat palauttaa tiedot.',async()=>{try{const ids=[...new Set([...Object.keys(D),...Object.keys(remote)])].filter(mine);for(let i=0;i<ids.length;i+=50){await api('poista',{avain:uid,tunnisteet:ids.slice(i,i+50)})}for(const i of ids){delete D[i];delete remote[i]}last=null;local();wk='A';openNext();draw();$('accm').textContent='Tiedot on poistettu.'}catch{$('accm').textContent='Poisto ei onnistunut. Tarkista yhteys ja yritä uudelleen.'}});
 
 {const k=ls.get('treeni-avain');if(k)enter(k)} // avautuu heti myös ilman verkkoa
 if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
