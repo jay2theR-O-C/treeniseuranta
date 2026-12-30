@@ -34,13 +34,13 @@ h1{font-size:42px}
 .ab{display:flex;background:#7d0a1c;border-radius:10px;padding:4px}
 .ab button{background:none;color:#fff;width:54px;font:700 22px "Barlow Condensed",sans-serif;padding:0}
 .ab [aria-pressed=true]{background:#fff;color:var(--red)}
-.us{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:10px}.us select{width:auto;min-width:130px;height:44px;background:#7d0a1c;border-color:#e58b99;color:#fff;font-weight:600}
+.us{display:flex;align-items:center;gap:10px;font-weight:600;}.ur{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}#t-tilasto{background:#7d0a1c;color:#fff;border:1.5px solid #e58b99}#t-tilasto[aria-pressed=true]{background:#fff;color:var(--red)}header.mini :is(.top,#meta,#bar,#cnt){display:none}header.mini .ur{margin:0}.us select{width:auto;min-width:104px;height:44px;background:#7d0a1c;border-color:#e58b99;color:#fff;font-weight:600}
 #bar{display:block;width:100%;max-width:520px;margin:8px auto 2px}
 #bar rect{transition:opacity .25s}
 header :focus-visible{outline-color:#fff}
 </style>
 <header><div class="w">
-<label class="us">Käyttäjä<select id="usr"></select></label>
+<div class="ur"><label class="us">Käyttäjä<select id="usr"></select></label><button id="t-tilasto" data-a="tab" data-x="tilasto">TILASTO</button></div>
 <div class="top"><h1 id="ttl">Treeni A</h1><div class="ab" role="group" aria-label="Valitse treeni"><button id="ab-A" data-a="ab" data-x="A">A</button><button id="ab-B" data-a="ab" data-x="B">B</button></div></div>
 <p id="meta"></p>
 <svg id="bar" viewBox="0 0 360 100" role="img" aria-label="Levytanko, johon tulee levypari jokaisesta tehdystä liikkeestä"></svg>
@@ -86,6 +86,18 @@ nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(
 nav .w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{background:none;min-height:48px}nav [aria-pressed=true]{background:var(--red);color:#fff}
 </style>
 <section id="v-kehitys" hidden><h2>Painojen kehitys</h2><div id="prog"></div><h2 style="margin-top:32px">Tehdyt treenit</h2><div id="hist"></div></section>
+<style>
+.mo{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}.mo h2{font-size:28px}.mo button{width:48px;font-size:22px;padding:0}.mo button:disabled{opacity:.3}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.duo h3{font-size:26px}.duo .wk{font:700 40px/1 "Barlow Condensed",sans-serif;margin-top:4px}.duo .wk small{font:400 15px Barlow,sans-serif;color:var(--dim)}
+.go{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0}.go i{height:10px;border-radius:5px;background:#575153}.go i.y{background:#45d483}
+.duo p{font-size:15px;line-height:1.35;min-height:4.05em}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:12px;text-align:center;font-size:13px}
+.cal span{color:var(--dim)}.cal b{aspect-ratio:1;display:grid;place-items:center;border-radius:5px;font-weight:500;line-height:1;color:var(--dim)}
+.cal .n{background:#575153;color:#fff}.cal .y{background:#45d483;color:#06210f;font-weight:700}.cal .t{outline:2px solid #fff;outline-offset:0}
+</style>
+<section id="v-tilasto" hidden><div class="mo"><button id="mo-p" data-a="mon" data-n="-1" aria-label="Edellinen kuukausi">‹</button><h2 id="mo-t"></h2><button id="mo-n" data-a="mon" data-n="1" aria-label="Seuraava kuukausi">›</button></div><div class="duo" id="duo"></div>
+<p class="dim" style="margin-top:20px;font-size:15px">Vihreä on treenipäivä, harmaa päivä ilman treeniä. Päivä muuttuu vihreäksi, kun painat Lopeta ja tallenna treeni. Tavoite on 2–3 treeniä viikossa, vähintään yksi.</p></section>
 <section id="v-ohjeet" class="oh" hidden><h2>Ohjelman ohjeet</h2>
 <h3>Rytmi</h3><p>Tee A, lepo, B, lepo ja toista. 2–3 treeniä viikossa.</p>
 <h3>Lämmittely</h3><p>Halutessasi 5–10 min cardiolaitteella ennen treeniä, ei hengästymistä. Ennen jokaista liikettä lämmittelysarjat keskittyen ja oikealla tekniikalla:</p>
@@ -181,6 +193,20 @@ const cfg=v=>get('v-'+v,{kg:null,n:0});
 const draft=()=>JSON.parse(JSON.stringify(get('d-'+wk,{s:{},w:{}})));
 const order=()=>{const o=get('o-'+wk,{}).o;return o&&o.length===8&&P[wk].every(x=>o.includes(x))?o:P[wk]};
 const sess=()=>Object.entries(D).filter(([i,d])=>i.startsWith(pre+'s-')&&!d.del).map(([i,d])=>({id:i,...d})).sort((a,b)=>b.at-a.at);
+// tilasto: treenipäivät käyttäjittäin
+let mo=0;
+const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+const daysOf=p=>new Map(Object.entries(D).filter(([i,d])=>i.startsWith(p+'s-')&&!d.del).map(([i,d])=>[dk(d.at),d.at]));
+const mon=(off=0)=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7+off*7)};
+const inWeek=(m,off)=>{let n=0;const a=mon(off);for(let i=0;i<7;i++)if(m.has(dk(new Date(a.getFullYear(),a.getMonth(),a.getDate()+i))))n++;return n};
+function stats(){const now_=new Date(),y=now_.getFullYear(),m=now_.getMonth(),first=new Date(y,m+mo,1),len=new Date(y,m+mo+1,0).getDate(),today=new Date(y,m,now_.getDate());
+const sets=USERS.map(u=>daysOf(u.pre)),all=sets.flatMap(x=>[...x.values()]),st=all.length?new Date(Math.min(...all)).setHours(0,0,0,0):+today;
+$('mo-t').textContent=first.toLocaleDateString('fi-FI',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());$('mo-n').disabled=mo>=0;
+$('duo').innerHTML=USERS.map((u,k)=>{const d=sets[k],w=inWeek(d,0);let str=w?1:0;for(let o=-1;inWeek(d,o);o--)str++;
+const left=7-(now_.getDay()+6)%7,msg=w>=2?'Tavoitteessa, hyvä!':w===1?'Minimi tehty. Vielä yksi, niin tavoite täyttyy.':left===1?'Viimeinen päivä tehdä viikon treeni!':`Viikon treeni tekemättä, ${left} päivää aikaa.`;
+let c='';for(let i=0;i<(first.getDay()+6)%7;i++)c+='<i></i>';
+for(let i=1;i<=len;i++){const q=new Date(first.getFullYear(),first.getMonth(),i),on=d.has(dk(q)),past=q<=today&&+q>=st;c+=`<b class="${on?'y':past?'n':''}${+q===+today?' t':''}" aria-label="${i}. päivä${on?', treeni':past?', ei treeniä':''}">${i}</b>`}
+return `<div><h3>${u.n}</h3><div class="wk">${w} <small>tällä viikolla</small></div><div class="go" aria-hidden="true">${[1,2,3].map(i=>`<i class="${w>=i?'y':''}"></i>`).join('')}</div><p>${msg}</p><div class="cal">${['m','t','k','t','p','l','s'].map(x=>`<span>${x}</span>`).join('')}${c}</div><p style="margin-top:12px;min-height:0"><b>${str} ${str===1?'viikko':'viikkoa'} putkeen</b><br><span class="dim">vähintään yksi treeni</span></p></div>`}).join('')}
 const next=()=>{for(const w of 'AB')if(Object.values(get('d-'+w,{s:{}}).s).some(a=>a.some(s=>s?.d)))return w;const l=sess()[0];return l?.w==='A'?'B':'A'};
 // sarjarivit: tavoite + oletuspaino
 function plan(v){const o=V[v],c=cfg(v),out=[];o.g.forEach((g,gi)=>{const lastG=gi===o.g.length-1,n=g[0]+(lastG?Math.min(c.n||0,g[1]-g[0]):0);for(let i=0;i<n;i++)out.push({lo:g[2],hi:g[3],drop:g[4],kg:c.kg==null?null:g[4]?Math.max(r25(c.kg*.9),o.bar?Math.min(20,c.kg):0):c.kg})});return out}
@@ -220,8 +246,8 @@ $('list').innerHTML=o.map((x,i)=>card(x,i,8)).join('')+(get('o-'+wk,{}).o&&o.joi
 $('done').textContent=sure?`${n} / 8 tehty. Tallenna silti?`:'Lopeta ja tallenna treeni';
 const s=last&&D[last]&&!D[last].del?D[last]:null;
 $('msg').innerHTML=s?`<div class="msg"><h3>Treeni ${s.w} tallessa</h3><p>${s.ex.some(e=>e.full&&!V[e.v]?.f)?'Seuraavalla kerralla lisää painoa: '+s.ex.filter(e=>e.full&&!V[e.v]?.f).map(e=>esc(V[e.v]?.n||e.v)).join(', ')+'.':'Pidä samat painot, kunnes saat täydet sarjat.'} Seuraavaksi lepo ja sitten treeni ${s.w==='A'?'B':'A'}.</p><div class="row"><button id="undo" data-a="undo">Kumoa ja jatka treeniä</button><button id="okm" data-a="okm">Selvä</button></div></div>`:flash?`<p class="warn" style="margin-bottom:12px">${flash}</p>`:'';
-hist(S);
-for(const t of['treeni','kehitys','ohjeet']){$('v-'+t).hidden=t!==tab;$('t-'+t).setAttribute('aria-pressed',t===tab)}
+hist(S);stats();document.querySelector('header').classList.toggle('mini',tab==='tilasto');
+for(const t of['treeni','kehitys','ohjeet','tilasto']){$('v-'+t).hidden=t!==tab;$('t-'+t).setAttribute('aria-pressed',t===tab)}
 if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
 
 function hist(S){const by={};for(const s of [...S].reverse())for(const e of s.ex)if(V[e.v]&&e.sets[0]?.kg!=null)(by[e.v]??=[]).push(e.sets[0].kg);
@@ -239,7 +265,8 @@ document.querySelector(`[data-sum="${x}"]`).textContent=kg!=null?fi(kg)+' kg':''
 function setRow(x,j,o){const v=vid(x),d=draft();const a=d.s[v]??=[];while(a.length<=j)a.push({});a[j]={...a[j],...o};put('d-'+wk,d);return a[j]}
 
 const A={
-tab(x){tab=x;draw();scrollTo(0,0)},
+tab(x){tab=x;mo=0;draw();scrollTo(0,0);if(x==='tilasto')pull()},
+mon(x,n){mo=Math.min(0,mo+n);stats()},
 ab(x){wk=x;open=null;sure=false;last=null;flash='';openNext();draw()},
 open(x){open=open===x?null:x;draw()},
 step(x,n){setKg(x,Math.max(0,(cfg(vid(x)).kg??0)+n)||null)},
