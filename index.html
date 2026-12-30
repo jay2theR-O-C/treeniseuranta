@@ -104,10 +104,15 @@ nav .w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{backg
 .chip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip button{border:1.5px solid var(--line)}.chip [aria-pressed=true]{background:var(--c);color:#1a0b0d;border-color:var(--c)}
 #gr svg{display:block;width:100%;height:230px;overflow:visible}#gr text{font:500 13px Barlow,sans-serif;fill:var(--dim)}#gr text.v{fill:var(--ink);font-weight:600;font-size:14px}
 .now{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px}.now b{font:700 34px/1.1 "Barlow Condensed",sans-serif;display:block}
+.qh{display:flex;align-items:center;gap:12px;margin-top:30px}#q{width:44px;padding:0;border-radius:50%;border:2px solid #ffd12e;color:#ffd12e;background:none;font-size:20px}
+#od{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;margin:auto;padding:0 16px 20px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink)}#od::backdrop{background:rgba(0,0,0,.72)}
+.oh2{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--soft);padding:12px 0}.oh2 button{background:var(--red);color:#fff}
+#od svg{display:block;width:100%;height:auto}#od text{font:400 13px Barlow,sans-serif;fill:var(--dim)}#od text.b{font-weight:600;font-size:17px;fill:var(--ink)}
+#od ul{margin:12px 0 0;padding-left:20px;font-size:15px}#od li{margin:6px 0}
 .me{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 </style>
 <section id="v-profiili" hidden><h2 id="pr-t"></h2><div class="now" id="now"></div><div id="gr"></div>
-<h2 style="margin-top:30px">Uusi mittaus</h2><p class="dim" style="font-size:15px">Täytä vain ne, jotka mittasit. Harmaalla näkyy edellinen lukema.</p>
+<div class="qh"><h2>Uusi mittaus</h2><button type="button" id="q" data-a="ohje" aria-label="Miten mitat otetaan?">?</button></div><p class="dim" style="font-size:15px">Täytä vain ne, jotka mittasit. Harmaalla näkyy edellinen lukema.</p>
 <form id="mf"><div class="fg" id="mi"></div><p class="err" id="merr" role="status"></p><button class="big" style="margin:0">Tallenna mitat</button></form>
 <h2 style="margin-top:34px">Mittaukset</h2><div id="ml"></div></section>
 <section id="v-ohjeet" class="oh" hidden><h2>Ohjelman ohjeet</h2>
@@ -121,6 +126,7 @@ nav .w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{backg
 <h2 style="margin-top:36px">Tiedot</h2><p>Merkinnät tallentuvat verkkoon yhteisen salasanan taakse. Salasanan tietävät näkevät molempien käyttäjien treenit ja mitat.</p>
 <div class="row" style="margin-top:12px"><button id="out">Lukitse tämä puhelin</button><button id="wipe">Poista valitun käyttäjän tiedot</button></div><p class="err" id="accm" role="status"></p></section>
 </main>
+<dialog id="od" aria-labelledby="odt"><div class="oh2"><h2 id="odt">Näin mittaat</h2><button type="button" data-a="ohjekiinni">Sulje</button></div><svg viewBox="30 24 340 414" role="img" aria-label="Ihmishahmo edestä, oranssit nauhat näyttävät mittauskohdat: rinta, hauis, vyötärö, lantio ja reisi"><g fill="#8d7f82"><circle cx="125" cy="56" r="24"/><path d="M115 76h20v22h-20z"/><path d="M85 96Q125 88 165 96L160 150L152 196L163 246H87L98 196L90 150Z"/><path d="M87 244H163L156 330L149 428H131L126 268H124L119 428H101L94 330Z"/></g><g fill="none" stroke="#8d7f82" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M82 108L62 172L52 240"/><path d="M168 108L188 172L198 240"/></g><g fill="none" stroke="#ff9d42" stroke-width="6" stroke-linecap="round"><path d="M89 134Q125 143 161 134"/><path d="M170 144Q182 154 193 148"/><path d="M98 194Q125 202 152 194"/><path d="M88 238Q125 247 162 238"/><path d="M127 288Q144 296 160 288"/></g><path d="M200 147H238M166 132L238 104M156 194H176M208 194H238M212 240H238M165 288H238" stroke="#c4a9ad" stroke-width="1" stroke-dasharray="3 3" fill="none"/><text class="b" x="244" y="103">Rinta</text><text x="244" y="120">nännien kohdalta</text><text class="b" x="244" y="148">Hauis</text><text x="244" y="165">paksuin kohta</text><text class="b" x="244" y="195">Vyötärö</text><text x="244" y="212">navan tasolta</text><text class="b" x="244" y="242">Lantio</text><text x="244" y="259">levein kohta</text><text class="b" x="244" y="289">Reisi</text><text x="244" y="306">paksuin kohta</text></svg><ul><li>Pidä nauha vaakasuorassa ja ihoa vasten, älä kiristä.</li><li>Vyötärö: normaalin uloshengityksen lopussa, vatsaa ei vedetä sisään.</li><li>Rinta: kädet rentoina sivuilla.</li><li>Hauis: käsi koukussa ja lihas jännitettynä.</li><li>Reisi: heti pakaran alta, paino molemmilla jaloilla.</li><li>Lantio: jalat yhdessä.</li><li>Paino: aamulla ennen aamupalaa.</li><li>Mittaa ennen treeniä ja aina samalta puolelta.</li></ul></dialog>
 <nav><div class="w"><button id="t-treeni" data-a="tab" data-x="treeni">Treeni</button><button id="t-kehitys" data-a="tab" data-x="kehitys">Kehitys</button><button id="t-ohjeet" data-a="tab" data-x="ohjeet">Ohjeet</button></div></nav>
 <script src="config.js"></script>
 <script>
@@ -298,6 +304,8 @@ function setRow(x,j,o){const v=vid(x),d=draft();const a=d.s[v]??=[];while(a.leng
 
 const A={
 tab(x){if((x==='tilasto'||x==='profiili')&&tab===x)x='treeni';tab=x;mo=0;draw();scrollTo(0,0);if(x==='tilasto')pull()},
+ohje(){$('od').showModal();$('od').scrollTop=0},
+ohjekiinni(){$('od').close()},
 mk(x){mk=x;prof();$('c-'+x)?.focus({preventScroll:true})},
 mdel(x){raw(x,{...D[x],del:true});draw()},
 mon(x,n){mo=Math.min(0,mo+n);stats()},
@@ -330,6 +338,7 @@ addEventListener('online',pull);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 for(const t of['click','input'])$('list').addEventListener(t,()=>touched=true,true);
 
+$('od').addEventListener('click',e=>{if(e.target===$('od'))$('od').close()});
 $('mi').innerHTML=[['paino','Paino','kg'],['pituus','Pituus','cm'],...M.slice(1)].map(m=>`<label class="lb">${m[1]}, ${m[2]}<input id="m-${m[0]}" inputmode="decimal" autocomplete="off"></label>`).join('');
 const mclr=()=>{for(const e of $('mi').querySelectorAll('input'))e.value='';$('merr').textContent=''};
 $('mf').onsubmit=e=>{e.preventDefault();const v={};let h=null;for(const m of [['pituus','Pituus','cm',100,230],...M]){const q=$('m-'+m[0]).value.trim();if(!q)continue;const n=/^\d+([.,]\d+)?$/.test(q)?num(q):null;if(n==null||n<m[3]||n>m[4]){$('merr').textContent=`Tarkista ${m[1].toLowerCase()}: anna luku väliltä ${m[3]}–${m[4]} ${m[2]}.`;$('m-'+m[0]).focus();return}if(m[0]==='pituus')h=n;else v[m[0]]=n}
