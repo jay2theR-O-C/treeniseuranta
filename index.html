@@ -34,11 +34,13 @@ h1{font-size:42px}
 .ab{display:flex;background:#7d0a1c;border-radius:10px;padding:4px}
 .ab button{background:none;color:#fff;width:54px;font:700 22px "Barlow Condensed",sans-serif;padding:0}
 .ab [aria-pressed=true]{background:#fff;color:var(--red)}
+.us{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:10px}.us select{width:auto;min-width:130px;height:44px;background:#7d0a1c;border-color:#e58b99;color:#fff;font-weight:600}
 #bar{display:block;width:100%;max-width:520px;margin:8px auto 2px}
 #bar rect{transition:opacity .25s}
 header :focus-visible{outline-color:#fff}
 </style>
 <header><div class="w">
+<label class="us">Käyttäjä<select id="usr"></select></label>
 <div class="top"><h1 id="ttl">Treeni A</h1><div class="ab" role="group" aria-label="Valitse treeni"><button id="ab-A" data-a="ab" data-x="A">A</button><button id="ab-B" data-a="ab" data-x="B">B</button></div></div>
 <p id="meta"></p>
 <svg id="bar" viewBox="0 0 360 100" role="img" aria-label="Levytanko, johon tulee levypari jokaisesta tehdystä liikkeestä"></svg>
@@ -94,7 +96,7 @@ nav .w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{backg
 <h3>Ensimmäiset viikot</h3><p>Käytä 1–2 viikkoa sopivien painojen etsimiseen.</p>
 <h2 style="margin-top:36px">Oma tili</h2><p id="who" class="dim"></p>
 <form class="acc" id="pf" style="display:grid;gap:10px;margin:12px 0"><input type="hidden" autocomplete="username" id="pu"><label class="lb">Uusi salasana<input id="np" type="password" autocomplete="new-password" minlength="8" required></label><button id="pgo">Vaihda salasana</button></form>
-<div class="row"><button id="out">Kirjaudu ulos</button><button id="wipe">Poista kaikki treenitietoni</button></div><p class="err" id="accm" role="status"></p></section>
+<div class="row"><button id="out">Kirjaudu ulos</button><button id="wipe">Poista valitun käyttäjän treenit</button></div><p class="err" id="accm" role="status"></p></section>
 </main>
 <nav><div class="w"><button id="t-treeni" data-a="tab" data-x="treeni">Treeni</button><button id="t-kehitys" data-a="tab" data-x="kehitys">Kehitys</button><button id="t-ohjeet" data-a="tab" data-x="ohjeet">Ohjeet</button></div></nav>
 <script src="supabase.js"></script><script src="config.js"></script>
@@ -151,9 +153,14 @@ const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 
 // D: kaikki tallennettu tieto dokumentteina, uusin aikaleima t voittaa
 let D={}, wk='A', tab='treeni', open=null, sure=false, last=null, flash='', uid=null, pulling=false, ready=false, remote={}, late=false, failed=false;
-const get=(id,def)=>D[id]??def;
+// samalla tilillä monta käyttäjää: tunnisteen etuliite erottaa tiedot (älä muuta etuliitteitä)
+const USERS=[{n:'JP',pre:''},{n:'Jouni',pre:'jouni~'}];
+let pre='';
+const mine=id=>pre?id.startsWith(pre):!USERS.some(u=>u.pre&&id.startsWith(u.pre));
+const get=(id,def)=>D[pre+id]??def;
 let tm;
-function put(id,o){D[id]={...JSON.parse(JSON.stringify(o)),t:Math.max(now(),(D[id]?.t||0)+1)};local();clearTimeout(tm);tm=setTimeout(flush,500);sync()}
+const put=(id,o)=>raw(pre+id,o);
+function raw(id,o){D[id]={...JSON.parse(JSON.stringify(o)),t:Math.max(now(),(D[id]?.t||0)+1)};local();clearTimeout(tm);tm=setTimeout(flush,500);sync()}
 function local(){try{localStorage.setItem(KEY(),JSON.stringify(D))}catch{}}
 const dirty=()=>Object.keys(D).filter(i=>(remote[i]||0)<D[i].t);
 let busy=false, touched=false;
@@ -174,7 +181,7 @@ const vid=x=>{const v=get('e-'+x,{}).v;return X[x].includes(v)?v:X[x][0]};
 const cfg=v=>get('v-'+v,{kg:null,n:0});
 const draft=()=>JSON.parse(JSON.stringify(get('d-'+wk,{s:{},w:{}})));
 const order=()=>{const o=get('o-'+wk,{}).o;return o&&o.length===8&&P[wk].every(x=>o.includes(x))?o:P[wk]};
-const sess=()=>Object.entries(D).filter(([i,d])=>i.startsWith('s-')&&!d.del).map(([i,d])=>({id:i,...d})).sort((a,b)=>b.at-a.at);
+const sess=()=>Object.entries(D).filter(([i,d])=>i.startsWith(pre+'s-')&&!d.del).map(([i,d])=>({id:i,...d})).sort((a,b)=>b.at-a.at);
 const next=()=>{for(const w of 'AB')if(Object.values(get('d-'+w,{s:{}}).s).some(a=>a.some(s=>s?.d)))return w;const l=sess()[0];return l?.w==='A'?'B':'A'};
 // sarjarivit: tavoite + oletuspaino
 function plan(v){const o=V[v],c=cfg(v),out=[];o.g.forEach((g,gi)=>{const lastG=gi===o.g.length-1,n=g[0]+(lastG?Math.min(c.n||0,g[1]-g[0]):0);for(let i=0;i<n;i++)out.push({lo:g[2],hi:g[3],drop:g[4],kg:c.kg==null?null:g[4]?Math.max(r25(c.kg*.9),o.bar?Math.min(20,c.kg):0):c.kg})});return out}
@@ -221,7 +228,7 @@ if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})}
 function hist(S){const by={};for(const s of [...S].reverse())for(const e of s.ex)if(V[e.v]&&e.sets[0]?.kg!=null)(by[e.v]??=[]).push(e.sets[0].kg);
 $('prog').innerHTML=Object.entries(by).map(([v,k])=>{const lo=Math.min(...k),hi=Math.max(...k),xy=k.map((q,i)=>[k.length<2?104:4+i*100/(k.length-1),hi===lo?18:32-(q-lo)/(hi-lo)*28]),z=xy.at(-1),df=k.at(-1)-k[0];return `<div class="pr" style="--c:${vcol(v)}"><span><b>${V[v].n}</b><small>${k.length<2?'1 treeni':k.length+' treeniä, '+(df>0?'+':df<0?'−':'±')+fi(Math.abs(df))+' kg'}</small></span><svg viewBox="0 0 110 36" aria-hidden="true"><polyline points="${xy.map(p=>p.join()).join(' ')}" fill="none" stroke="var(--c)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${z[0]}" cy="${z[1]}" r="4.5" fill="var(--c)"/></svg><span class="kg">${fi(k.at(-1))} kg</span></div>`}).join('')||'<p class="dim" style="margin-top:8px">Kun tallennat ensimmäisen treenin, painojen kehitys näkyy tässä liikkeittäin.</p>';
 const was=new Set([...document.querySelectorAll('#hist details[open]')].map(e=>e.id));
-const gone=Object.entries(D).filter(([i,d])=>i.startsWith('s-')&&d.del&&now()-d.t<6e5&&d.u);
+const gone=Object.entries(D).filter(([i,d])=>i.startsWith(pre+'s-')&&d.del&&now()-d.t<6e5&&d.u);
 $('hist').innerHTML=gone.map(([i,d])=>`<div class="warn row" style="align-items:center;justify-content:space-between;margin-top:8px"><span>Treeni ${esc(d.w)} ${day(d.at)} poistettu</span><button id="b-${esc(i)}" data-a="back" data-x="${esc(i)}">Palauta</button></div>`).join('')+(S.map(s=>`<details id="${esc(s.id)}"${was.has(s.id)?' open':''}><summary><span>Treeni ${esc(s.w)}, ${day(s.at)}</span><span class="dim">${s.ex.length} liikettä</span></summary>${s.ex.map(e=>`<div class="se"><span>${esc(V[e.v]?.n||e.v)}</span><span>${e.sets.map(q=>esc(setTxt(e,q))).join('<br>')}</span></div>`).join('')}<button data-a="del" data-x="${esc(s.id)}" style="margin:8px 0">Poista treeni</button></details>`).join('')||'<p class="dim" style="margin-top:8px">Ei vielä tallennettuja treenejä.</p>')}
 
 // painon vaihto: päivitä kentät paikallaan, kohdistus säilyy
@@ -248,11 +255,11 @@ ro(){put('o-'+wk,{o:P[wk]});draw()},
 finish(){const d=draft(),ex=[];for(const x of order()){const v=vid(x),pl=plan(v),all=(d.s[v]||[]).slice(0,pl.length),sets=all.filter(s=>s?.d).map(s=>({kg:s.kg??null,r:s.r??null}));if(sets.length)ex.push({x,v,sets,full:sets.length===pl.length&&!V[v].f&&pl.every((p,i)=>(all[i].r??0)>=p.hi)})}
 if(!ex.length){flash='Merkitse ensin vähintään yksi sarja tehdyksi.';draw();scrollTo(0,0);return}
 if(!sure&&order().some(x=>!rowsDone(vid(x)))){sure=true;draw();return}
-const at=now();last='s-'+at;put(last,{w:wk,at,ex,draft:d});put('d-'+wk,{s:{},w:{}});sure=false;flash='';open=null;draw();scrollTo(0,0)},
-undo(){const s=D[last];put('d-'+s.w,s.draft);put(last,{...s,del:true,u:false});wk=s.w;last=null;openNext();draw()},
+const at=now();last=pre+'s-'+at;raw(last,{w:wk,at,ex,draft:d});put('d-'+wk,{s:{},w:{}});sure=false;flash='';open=null;draw();scrollTo(0,0)},
+undo(){const s=D[last];put('d-'+s.w,s.draft);raw(last,{...s,del:true,u:false});wk=s.w;last=null;openNext();draw()},
 okm(){wk=D[last].w==='A'?'B':'A';last=null;openNext();draw()},
-del(x){put(x,{...D[x],del:true,u:true});draw()},
-back(x){put(x,{...D[x],del:false});draw()}};
+del(x){raw(x,{...D[x],del:true,u:true});draw()},
+back(x){raw(x,{...D[x],del:false});draw()}};
 function openNext(){open=order().find(x=>!rowsDone(vid(x)))||null}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.x,b.dataset.n==null?undefined:+b.dataset.n)});
 document.addEventListener('input',e=>{const{f,x,n}=e.target.dataset;if(!f)return;const v=num(e.target.value);if(f==='kg')setKg(x,v,true);else setRow(x,+n,f==='sk'?{kg:v}:{r:v==null?null:Math.round(v)})});
@@ -264,11 +271,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 for(const t of['click','input'])$('list').addEventListener(t,()=>touched=true,true);
 
 // kirjautuminen
+$('usr').innerHTML=USERS.map(u=>`<option value="${u.pre}">${u.n}</option>`).join('');
+$('usr').onchange=e=>{pre=e.target.value;ls.set('treeni-kayttaja',pre);e.target.blur();last=null;flash='';sure=false;$('accm').textContent='';wk=next();openNext();draw();scrollTo(0,0)};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 const cfgOk=window.SUPABASE_URL?.startsWith('https://')&&window.SUPABASE_KEY&&!window.SUPABASE_KEY.startsWith('LIITÄ');
 const sb=cfgOk?supabase.createClient(window.SUPABASE_URL,window.SUPABASE_KEY):null;
 let mode='in';
-function enter(id,email){if(uid===id){if(email)$('who').textContent=email;return}
+function enter(id,email){pre=ls.get('treeni-kayttaja')||'';if(!USERS.some(u=>u.pre===pre))pre='';$('usr').value=pre;if(uid===id){if(email)$('who').textContent=email;return}
 uid=id;ready=false;remote={};failed=false;last=null;flash='';sure=false;touched=false;tab='treeni';$('accm').textContent='';D={};try{D=JSON.parse(ls.get(KEY()))||{}}catch{}
 ls.set('treeni-user',JSON.stringify({id,email:email||''}));$('who').textContent=email||'';$('pu').value=email||'';document.body.classList.remove('out');wk=next();openNext();draw();sync()}
 function leave(){if(uid&&ready&&!dirty().length)ls.del(KEY());clearTimeout(tm);uid=null;ready=false;D={};remote={};ls.del('treeni-user');document.body.classList.add('out');$('pw').value=''}
@@ -280,7 +289,7 @@ if(error)$('aerr').textContent=err(error);else if(!data.session)$('aerr').textCo
 $('pf').onsubmit=async e=>{e.preventDefault();$('pgo').disabled=true;try{const{error}=await sb.auth.updateUser({password:$('np').value});$('accm').textContent=error?err(error):'Salasana vaihdettu.';if(!error)$('np').value=''}catch(x){$('accm').textContent=err(x)}$('pgo').disabled=false};
 const twice=(b,txt,msg,fn)=>{const o=b.textContent;let on=0;b.onclick=async()=>{if(!on&&(msg=typeof msg==='function'?msg:(m=>()=>m)(msg))()){on=1;b.textContent=txt;$('accm').textContent=msg();setTimeout(()=>{on=0;b.textContent=o},8000);return}on=0;b.textContent=o;$('accm').textContent='';await fn()}};
 twice($('out'),'Kirjaudu silti ulos',()=>dirty().length?'Osa merkinnöistä ei ole vielä tilillä. Ne jäävät tähän puhelimeen ja siirtyvät, kun kirjaudut tässä uudelleen.':'',async()=>{leave();try{await sb.auth.signOut({scope:'local'})}catch{}});
-twice($('wipe'),'Poista pysyvästi','Tämä poistaa kaikki treenisi ja painosi. Poistoa ei voi perua. Kirjaudu ensin ulos muilla laitteilla, muuten ne voivat palauttaa tiedot.',async()=>{try{const{error}=await sb.from('treeni_docs').delete().eq('user_id',uid);if(error)throw error;D={};remote={};last=null;local();wk='A';openNext();draw();$('accm').textContent='Treenitietosi on poistettu.'}catch(x){$('accm').textContent=err(x)}});
+twice($('wipe'),'Poista pysyvästi',()=>'Tämä poistaa käyttäjän '+USERS.find(u=>u.pre===pre).n+' kaikki treenit ja painot. Poistoa ei voi perua. Kirjaudu ensin ulos muilla laitteilla, muuten ne voivat palauttaa tiedot.',async()=>{try{const ids=[...new Set([...Object.keys(D),...Object.keys(remote)])].filter(mine);for(let i=0;i<ids.length;i+=50){const{error}=await sb.from('treeni_docs').delete().eq('user_id',uid).in('id',ids.slice(i,i+50));if(error)throw error}for(const i of ids){delete D[i];delete remote[i]}last=null;local();wk='A';openNext();draw();$('accm').textContent='Treenitiedot on poistettu.'}catch(x){$('accm').textContent=err(x)}});
 
 if(!sb){$('authsub').textContent='Sivua ei ole vielä yhdistetty tietokantaan. Lisää osoite ja avain config.js-tiedostoon.';$('af').hidden=true}
 else{let u=null;try{u=JSON.parse(ls.get('treeni-user'))}catch{}

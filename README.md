@@ -42,3 +42,4 @@ Sulje uusien käyttäjien rekisteröinti Supabasen Authentication-asetuksista. M
 - **Käyttäjän poisto:** Authentication > Users. Treenitiedot poistuvat samalla.
 - **Tauko:** ilmainen projekti pysähtyy viikon käyttämättömyyden jälkeen. Tiedot säilyvät, ja projektin saa takaisin päälle Supabasen hallinnasta.
 - **Näkyvyys:** käyttäjät eivät näe toistensa tietoja, mutta projektin omistaja näkee tietokannan sisällön. Kerro se kavereille.
+- **Käyttäjävalikko:** yläpalkin käyttäjät (JP, Jouni) käyttävät samaa tiliä, mutta painot ja treenit ovat erikseen. Samalla tilillä molemmat voivat nähdä ja muokata toistensa merkintöjä. Uusi käyttäjä lisätään `index.html`-tiedoston `USERS`-riville.
