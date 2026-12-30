@@ -1,5 +1,5 @@
 // Pitää sivun auki ilman verkkoa. Verkko ensin, välimuisti varalla.
-const C='treeni-1', F=['./','index.html','config.js','supabase.js','manifest.webmanifest','icon-192.png'];
+const C='treeni-2', F=['./','index.html','config.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('treeni-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;

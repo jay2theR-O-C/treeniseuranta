@@ -23,10 +23,10 @@ input{text-align:center;font-weight:600}input::placeholder{color:var(--dim);opac
 .lb{display:grid;gap:4px;font-size:15px}.ghost{background:none;color:var(--act)}.err{color:var(--act);min-height:24px}
 body.out header,body.out main,body.out nav,body:not(.out) #auth{display:none}
 </style></head><body class="out">
-<section id="auth"><h1>Treeniseuranta</h1><p class="dim" id="authsub">Kirjaudu, niin painosi ja treenisi seuraavat mukana.</p>
-<form id="af"><label class="lb">Sähköposti<input id="em" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required></label>
-<label class="lb">Salasana<input id="pw" name="password" type="password" autocomplete="current-password" minlength="8" required></label>
-<p class="err" id="aerr" role="alert"></p><button class="big" id="ago" style="margin:0">Kirjaudu</button><button type="button" class="ghost" id="asw">Uusi käyttäjä? Luo tili</button></form></section>
+<section id="auth"><h1>Treeniseuranta</h1><p class="dim" id="authsub">Valitse käyttäjä ja anna salasana. Puhelin muistaa ne jatkossa.</p>
+<form id="af"><label class="lb">Käyttäjä<select id="who"></select></label>
+<label class="lb">Salasana<input id="pw" type="password" autocomplete="current-password" autocapitalize="none" required></label>
+<p class="err" id="aerr" role="alert"></p><button class="big" id="ago" style="margin:0">Avaa</button></form></section>
 <style>
 header{background:var(--red);color:#fff;padding:18px 0 14px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -94,12 +94,11 @@ nav .w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{backg
 <h3>Viimeinen sarja</h3><p>Tee niin monta toistoa kuin uskallat, kunnes tuntuu, ettei seuraava enää nouse.</p>
 <h3>Sarjojen määrä</h3><p>Aloita pienimmällä määrällä. Jos palaudut hyvin ja haluat enemmän lihaskasvua, lisää yksi sarja.</p>
 <h3>Ensimmäiset viikot</h3><p>Käytä 1–2 viikkoa sopivien painojen etsimiseen.</p>
-<h2 style="margin-top:36px">Oma tili</h2><p id="who" class="dim"></p>
-<form class="acc" id="pf" style="display:grid;gap:10px;margin:12px 0"><input type="hidden" autocomplete="username" id="pu"><label class="lb">Uusi salasana<input id="np" type="password" autocomplete="new-password" minlength="8" required></label><button id="pgo">Vaihda salasana</button></form>
-<div class="row"><button id="out">Kirjaudu ulos</button><button id="wipe">Poista valitun käyttäjän treenit</button></div><p class="err" id="accm" role="status"></p></section>
+<h2 style="margin-top:36px">Tiedot</h2><p>Merkinnät tallentuvat verkkoon yhteisen salasanan taakse. Salasanan tietävät näkevät molempien käyttäjien treenit.</p>
+<div class="row" style="margin-top:12px"><button id="out">Lukitse tämä puhelin</button><button id="wipe">Poista valitun käyttäjän treenit</button></div><p class="err" id="accm" role="status"></p></section>
 </main>
 <nav><div class="w"><button id="t-treeni" data-a="tab" data-x="treeni">Treeni</button><button id="t-kehitys" data-a="tab" data-x="kehitys">Kehitys</button><button id="t-ohjeet" data-a="tab" data-x="ohjeet">Ohjeet</button></div></nav>
-<script src="supabase.js"></script><script src="config.js"></script>
+<script src="config.js"></script>
 <script>
 {
 // g: sarjaryhmät [min sarjat, max sarjat, toistot ala, toistot ylä, kevennys -10 %]
@@ -144,7 +143,7 @@ b1:['mave','selka45'],b2:['vino-kp','vino-tanko','vino-laite'],b3:['soutu-rinta'
 const P={A:Object.keys(X).slice(0,8),B:Object.keys(X).slice(8)};
 // jokaisella liikkeellä oma väri, sama väri levyssä ja kehityskäyrässä
 const C=['#ffd12e','#6aa8ff','#45d483','#ff9d42','#b995ff','#3bd3e3','#ff93d2','#c9ea58'], col=x=>C[P[x[0].toUpperCase()].indexOf(x)], vcol=v=>col(Object.keys(X).find(x=>X[x].includes(v)));
-const $=i=>document.getElementById(i), KEY=()=>'treeniseuranta-v1:'+uid, now=()=>Date.now();
+const $=i=>document.getElementById(i), KEY=()=>'treeniseuranta-v2', now=()=>Date.now();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>{const n=parseFloat(String(s).replace(',','.'));return Number.isFinite(n)&&n>=0&&n<1000?n:null};
 const fi=n=>n==null?'':String(Math.round(n*100)/100).replace('.',','), r25=n=>Math.round(n/2.5)*2.5;
@@ -166,16 +165,16 @@ const dirty=()=>Object.keys(D).filter(i=>(remote[i]||0)<D[i].t);
 let busy=false, touched=false;
 const ready_=()=>ready&&uid;
 async function flush(){if(!ready_()||busy)return;const me=uid,ids=dirty().slice(0,100);if(!ids.length)return sync();busy=true;
-const rows=ids.map(id=>{const{t,...data}=D[id];return{user_id:me,id,t,data}});let ok=false;
-try{const{error}=await sb.from('treeni_docs').upsert(rows,{onConflict:'user_id,id'});ok=!error}catch{}
+const rows=ids.map(id=>{const{t,...data}=D[id];return{id,t,data}});let ok=false;
+try{await api('tallenna',{avain:me,rivit:rows});ok=true}catch{}
 busy=false;if(uid!==me)return;failed=!ok;if(ok)for(const r of rows)remote[r.id]=Math.max(remote[r.id]||0,r.t);sync();
 if(!ok)setTimeout(flush,15000);else if(dirty().length)flush()}
-function sync(){$('sync').textContent=ready&&!failed?(dirty().length?'Tallennetaan…':'Tallennettu tilillesi'):'Tallessa tässä puhelimessa. Siirtyy tilillesi, kun yhteys toimii.'}
+function sync(){$('sync').textContent=ready&&!failed?(dirty().length?'Tallennetaan…':'Tallennettu verkkoon'):'Tallessa tässä puhelimessa. Siirtyy verkkoon, kun yhteys toimii.'}
 // hae tilin tiedot; uusin aikaleima voittaa
-async function pull(){if(!uid||pulling)return;pulling=true;const me=uid;try{const all=[];for(let i=0;;i+=500){const{data,error}=await sb.from('treeni_docs').select('id,t,data').order('id').range(i,i+499);if(error)throw error;all.push(...data);if(data.length<500)break}
+async function pull(){if(!uid||pulling)return;pulling=true;const me=uid;try{const all=await api('hae',{avain:me});
 if(uid!==me)return;let ch=false;for(const q of all){const t=Number(q.t);remote[q.id]=t;if(!D[q.id]||t>D[q.id].t){D[q.id]={...q.data,t};ch=true}}
 const first=!ready;ready=true;failed=false;if(ch){local();if(first&&!touched){wk=next();openNext()}if(document.activeElement?.matches('input,select'))late=true;else draw()}sync();flush()}
-catch{if(uid===me){failed=true;sync()}}finally{pulling=false}}
+catch(x){if(uid===me){if(x.message==='vaara_avain'){leave();$('aerr').textContent='Salasana on vaihdettu. Anna uusi salasana.'}else{failed=true;sync()}}}finally{pulling=false}}
 
 const vid=x=>{const v=get('e-'+x,{}).v;return X[x].includes(v)?v:X[x][0]};
 const cfg=v=>get('v-'+v,{kg:null,n:0});
@@ -274,28 +273,22 @@ for(const t of['click','input'])$('list').addEventListener(t,()=>touched=true,tr
 $('usr').innerHTML=USERS.map(u=>`<option value="${u.pre}">${u.n}</option>`).join('');
 $('usr').onchange=e=>{pre=e.target.value;ls.set('treeni-kayttaja',pre);e.target.blur();last=null;flash='';sure=false;$('accm').textContent='';wk=next();openNext();draw();scrollTo(0,0)};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
-const cfgOk=window.SUPABASE_URL?.startsWith('https://')&&window.SUPABASE_KEY&&!window.SUPABASE_KEY.startsWith('LIITÄ');
-const sb=cfgOk?supabase.createClient(window.SUPABASE_URL,window.SUPABASE_KEY):null;
-let mode='in';
-function enter(id,email){pre=ls.get('treeni-kayttaja')||'';if(!USERS.some(u=>u.pre===pre))pre='';$('usr').value=pre;if(uid===id){if(email)$('who').textContent=email;return}
-uid=id;ready=false;remote={};failed=false;last=null;flash='';sure=false;touched=false;tab='treeni';$('accm').textContent='';D={};try{D=JSON.parse(ls.get(KEY()))||{}}catch{}
-ls.set('treeni-user',JSON.stringify({id,email:email||''}));$('who').textContent=email||'';$('pu').value=email||'';document.body.classList.remove('out');wk=next();openNext();draw();sync()}
-function leave(){if(uid&&ready&&!dirty().length)ls.del(KEY());clearTimeout(tm);uid=null;ready=false;D={};remote={};ls.del('treeni-user');document.body.classList.add('out');$('pw').value=''}
-const err=e=>{const c=e?.code||'',m=e?.message||'';return c==='invalid_credentials'?'Sähköposti tai salasana on väärin.':c==='user_already_exists'||c==='email_exists'?'Tällä sähköpostilla on jo tili. Kirjaudu sisään.':c==='signup_disabled'?'Uusien tilien luonti on suljettu. Pyydä ylläpitäjää avaamaan se.':c==='weak_password'?'Salasana on liian heikko. Käytä vähintään 8 merkkiä.':c==='same_password'?'Uusi salasana on sama kuin vanha.':c==='email_not_confirmed'?'Sähköpostia ei ole vahvistettu.':/fetch|network|load failed/i.test(m)?'Ei yhteyttä. Tarkista verkko ja yritä uudelleen.':'Ei onnistunut: '+m};
-$('asw').onclick=()=>{mode=mode==='in'?'up':'in';const u=mode==='up';$('ago').textContent=u?'Luo tili':'Kirjaudu';$('asw').textContent=u?'Onko sinulla jo tili? Kirjaudu':'Uusi käyttäjä? Luo tili';$('pw').autocomplete=u?'new-password':'current-password';$('aerr').textContent=u?'Salasanassa vähintään 8 merkkiä.':''};
-$('af').onsubmit=async e=>{e.preventDefault();if(!sb)return;$('ago').disabled=true;$('aerr').textContent='';const c={email:$('em').value.trim(),password:$('pw').value};
-try{const{data,error}=mode==='up'?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
-if(error)$('aerr').textContent=err(error);else if(!data.session)$('aerr').textContent='Tili odottaa sähköpostin vahvistusta. Ylläpitäjä voi poistaa vahvistuksen käytöstä Supabasessa.';else{$('pw').value='';enter(data.session.user.id,data.session.user.email);pull()}}catch(x){$('aerr').textContent=err(x)}$('ago').disabled=false};
-$('pf').onsubmit=async e=>{e.preventDefault();$('pgo').disabled=true;try{const{error}=await sb.auth.updateUser({password:$('np').value});$('accm').textContent=error?err(error):'Salasana vaihdettu.';if(!error)$('np').value=''}catch(x){$('accm').textContent=err(x)}$('pgo').disabled=false};
+// tietokannan funktiot, virheen message on palvelimen antama syy
+async function api(fn,body){const r=await fetch(window.SUPABASE_URL+'/rest/v1/rpc/treeni_'+fn,{method:'POST',headers:{apikey:window.SUPABASE_KEY,'content-type':'application/json'},body:JSON.stringify(body)});
+const x=await r.text(),j=x?JSON.parse(x):null;if(!r.ok)throw new Error(j?.message||'virhe '+r.status);return j}
+function enter(key){uid=key;ls.set('treeni-avain',key);pre=ls.get('treeni-kayttaja')||'';if(!USERS.some(u=>u.pre===pre))pre='';$('usr').value=$('who').value=pre;
+ready=false;remote={};failed=false;last=null;flash='';sure=false;touched=false;tab='treeni';$('accm').textContent='';D={};try{D=JSON.parse(ls.get(KEY()))||{}}catch{}
+document.body.classList.remove('out');wk=next();openNext();draw();sync();pull()}
+function leave(){if(uid&&ready&&!dirty().length)ls.del(KEY());clearTimeout(tm);uid=null;ready=false;D={};remote={};ls.del('treeni-avain');document.body.classList.add('out');$('pw').value='';scrollTo(0,0)}
+$('who').innerHTML=$('usr').innerHTML;$('who').value=ls.get('treeni-kayttaja')||'';
+$('af').onsubmit=async e=>{e.preventDefault();$('ago').disabled=true;$('aerr').textContent='';try{const r=await api('avaa',{salasana:$('pw').value});
+if(r.ok){ls.set('treeni-kayttaja',$('who').value);$('pw').value='';enter(r.avain)}else $('aerr').textContent=r.syy==='odota'?'Liian monta väärää yritystä. Yritä uudelleen 10 minuutin päästä.':r.syy==='vaara'?'Väärä salasana.':'Salasanaa ei ole vielä asetettu tietokantaan.'}
+catch{$('aerr').textContent='Ei yhteyttä. Tarkista verkko ja yritä uudelleen.'}$('ago').disabled=false};
 const twice=(b,txt,msg,fn)=>{const o=b.textContent;let on=0;b.onclick=async()=>{if(!on&&(msg=typeof msg==='function'?msg:(m=>()=>m)(msg))()){on=1;b.textContent=txt;$('accm').textContent=msg();setTimeout(()=>{on=0;b.textContent=o},8000);return}on=0;b.textContent=o;$('accm').textContent='';await fn()}};
-twice($('out'),'Kirjaudu silti ulos',()=>dirty().length?'Osa merkinnöistä ei ole vielä tilillä. Ne jäävät tähän puhelimeen ja siirtyvät, kun kirjaudut tässä uudelleen.':'',async()=>{leave();try{await sb.auth.signOut({scope:'local'})}catch{}});
-twice($('wipe'),'Poista pysyvästi',()=>'Tämä poistaa käyttäjän '+USERS.find(u=>u.pre===pre).n+' kaikki treenit ja painot. Poistoa ei voi perua. Kirjaudu ensin ulos muilla laitteilla, muuten ne voivat palauttaa tiedot.',async()=>{try{const ids=[...new Set([...Object.keys(D),...Object.keys(remote)])].filter(mine);for(let i=0;i<ids.length;i+=50){const{error}=await sb.from('treeni_docs').delete().eq('user_id',uid).in('id',ids.slice(i,i+50));if(error)throw error}for(const i of ids){delete D[i];delete remote[i]}last=null;local();wk='A';openNext();draw();$('accm').textContent='Treenitiedot on poistettu.'}catch(x){$('accm').textContent=err(x)}});
+twice($('out'),'Lukitse silti',()=>dirty().length?'Osa merkinnöistä ei ole vielä verkossa. Ne jäävät tähän puhelimeen ja siirtyvät, kun avaat sivun uudelleen salasanalla.':'',async()=>leave());
+twice($('wipe'),'Poista pysyvästi',()=>'Tämä poistaa käyttäjän '+USERS.find(u=>u.pre===pre).n+' kaikki treenit ja painot. Poistoa ei voi perua. Lukitse ensin muut laitteet, muuten ne voivat palauttaa tiedot.',async()=>{try{const ids=[...new Set([...Object.keys(D),...Object.keys(remote)])].filter(mine);for(let i=0;i<ids.length;i+=50){await api('poista',{avain:uid,tunnisteet:ids.slice(i,i+50)})}for(const i of ids){delete D[i];delete remote[i]}last=null;local();wk='A';openNext();draw();$('accm').textContent='Treenitiedot on poistettu.'}catch{$('accm').textContent='Poisto ei onnistunut. Tarkista yhteys ja yritä uudelleen.'}});
 
-if(!sb){$('authsub').textContent='Sivua ei ole vielä yhdistetty tietokantaan. Lisää osoite ja avain config.js-tiedostoon.';$('af').hidden=true}
-else{let u=null;try{u=JSON.parse(ls.get('treeni-user'))}catch{}
-if(u?.id)enter(u.id,u.email); // avautuu heti myös ilman verkkoa
-sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>{if(ses){enter(ses.user.id,ses.user.email);pull()}else if(ev==='SIGNED_OUT'&&uid)leave()},0));
-sb.auth.getSession().then(({data,error})=>{if(!data?.session&&!error&&navigator.onLine&&uid)leave()}).catch(()=>{})}
+{const k=ls.get('treeni-avain');if(k)enter(k)} // avautuu heti myös ilman verkkoa
 if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>

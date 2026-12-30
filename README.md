@@ -4,14 +4,16 @@ Tarvitset GitHub-tilin ja ilmaisen Supabase-tilin.
 
 ## 1. Tietokanta (Supabase)
 
-1. Luo projekti osoitteessa supabase.com. Valitse alueeksi EU.
-2. Avaa **SQL Editor**, liitä `schema.sql` kokonaan ja paina **Run**.
-3. Avaa **Authentication**, sen kirjautumistavoista **Email**, ja ota sähköpostin vahvistus pois päältä. Supabasen oma postipalvelu ei lähetä viestejä projektin ulkopuolisille, joten kaverit eivät muuten pääse sisään.
-4. Aseta samassa kohdassa salasanan vähimmäispituudeksi 8.
-5. Avaa **Settings > API Keys** ja kopioi julkinen avain (`sb_publishable_...`). Projektin osoite (`https://....supabase.co`) löytyy **Connect**-ikkunasta.
-6. Liitä osoite ja avain tiedostoon `config.js`.
+1. Luo projekti ja aja `schema.sql` kohdassa **SQL Editor**.
+2. Aseta yhteinen salasana pienillä kirjaimilla (isoilla ja pienillä ei ole eroa sivulla):
+   ```sql
+   insert into treeni.asetus (salasana)
+   values (extensions.crypt('SALASANA', extensions.gen_salt('bf')))
+   on conflict (yksi) do update set salasana = excluded.salasana;
+   ```
+3. Liitä projektin osoite ja julkinen avain (`sb_publishable_...`) tiedostoon `config.js`.
 
-Julkinen avain saa näkyä GitHubissa. `sb_secret_`- ja `service_role`-avaimet eivät saa koskaan päätyä tänne.
+Julkinen avain saa näkyä GitHubissa. Älä koskaan lisää tänne salasanaa tai `sb_secret_`- tai `service_role`-avainta.
 
 ## 2. Sivu (GitHub Pages)
 
@@ -25,21 +27,11 @@ Julkinen avain saa näkyä GitHubissa. `sb_secret_`- ja `service_role`-avaimet e
 - iPhone: avaa Safarissa, **Jaa > Lisää Koti-valikkoon**.
 - Android: avaa Chromessa, **valikko > Lisää aloitusnäytölle**.
 
-Avaa ja kirjaudu kerran verkossa. Sen jälkeen sivu toimii myös ilman yhteyttä, ja merkinnät siirtyvät tilille yhteyden palattua.
-
-## 4. Kun kaverit ovat luoneet tilinsä
-
-Sulje uusien käyttäjien rekisteröinti Supabasen Authentication-asetuksista. Muuten kuka tahansa osoitteen löytävä voi luoda tilin.
+Avaa sivu salasanalla kerran verkossa. Sen jälkeen sivu toimii myös ilman yhteyttä, ja merkinnät siirtyvät verkkoon yhteyden palattua.
 
 ## Ylläpito
 
-- **Unohtunut salasana:** sivu ei lähetä palautusviestiä. Aseta väliaikainen salasana SQL Editorissa, ja käyttäjä vaihtaa sen kohdasta Ohjeet > Oma tili:
-  ```sql
-  update auth.users
-  set encrypted_password = extensions.crypt('VÄLIAIKAINEN', extensions.gen_salt('bf'))
-  where email = 'kaveri@example.com';
-  ```
-- **Käyttäjän poisto:** Authentication > Users. Treenitiedot poistuvat samalla.
+- **Salasanan vaihto:** aja kohdan 1.2 komento uudella salasanalla. Jos haluat, että myös jo avatut puhelimet kysyvät uutta salasanaa, aja lisäksi `delete from treeni.avaimet;`.
+- **Väärät yritykset:** 10 väärää yritystä lukitsee uudet avaukset 10 minuutiksi. Jo avatut puhelimet toimivat silti.
+- **Käyttäjät:** JP ja Jouni ovat saman salasanan takana ja voivat nähdä toistensa treenit. Uusi käyttäjä lisätään `index.html`-tiedoston `USERS`-riville.
 - **Tauko:** ilmainen projekti pysähtyy viikon käyttämättömyyden jälkeen. Tiedot säilyvät, ja projektin saa takaisin päälle Supabasen hallinnasta.
-- **Näkyvyys:** käyttäjät eivät näe toistensa tietoja, mutta projektin omistaja näkee tietokannan sisällön. Kerro se kavereille.
-- **Käyttäjävalikko:** yläpalkin käyttäjät (JP, Jouni) käyttävät samaa tiliä, mutta painot ja treenit ovat erikseen. Samalla tilillä molemmat voivat nähdä ja muokata toistensa merkintöjä. Uusi käyttäjä lisätään `index.html`-tiedoston `USERS`-riville.
